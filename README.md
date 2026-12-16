@@ -2,6 +2,15 @@
 
 AmoCart.ai is a local video shopping workspace. Open a local video, save a scene timestamp, search the catalog, and add matched items to a session cart with a running subtotal.
 
+![AmoCart.ai Discover hero in dark mode with the neon lens, floating product cards and headline](docs/readme-assets/discover-hero-dark.png)
+
+## Current Discover UI (Next.js)
+
+- **Neon lens hero**: the scene photo sits in a clean HD inner lens, with a thin animated outer halo and lightning rim.
+- **Collapsible glass nav**: the header shows only the active tab. Hover or focus it to reveal `Lens`, `Studio`, `Compare`, and `Vault`.
+- **Scene-matched results**: the `Found in frame.` cards match the objects in the hero scene and carry demo prices.
+- **Clean chrome**: no separator line under the header and no telemetry text overlay. Dark and light themes are both supported.
+
 ## Video Lens
 
 Open `/lens` for on-device video or photo recognition, editable keywords, side-by-side INR comparison and optional accounts. Use the [setup and deployment guide](docs/adr/005-lens.md) to enable historical retailer listings. A checkout without data still offers local recognition and external store search. The comparison panel does not invent listings.
