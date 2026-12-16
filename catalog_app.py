@@ -99,10 +99,13 @@ def create_app():
     def browser_boundaries(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        workspace_frame = request.path in {"/_workspace/lens", "/_workspace/studio"}
+        ancestors = "'self'" if workspace_frame else "'none'"
+        response.headers["X-Frame-Options"] = "SAMEORIGIN" if workspace_frame else "DENY"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; "
             "media-src 'self' blob:; img-src 'self' blob: data: https://m.media-amazon.com https://*.flixcart.com https://serpapi.com; "
-            "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+            f"object-src 'none'; frame-ancestors {ancestors}; base-uri 'none'; form-action 'self'"
         )
         return response
 
@@ -115,13 +118,18 @@ def create_app():
             archive=archive,
         )
 
+    @app.get("/_workspace/lens")
     @app.get("/lens")
     def lens():
-        return render_template("lens.html")
+        return render_template("lens.html", embedded=request.path == "/_workspace/lens")
 
+    @app.get("/_workspace/studio")
     @app.route("/studio")
     def studio():
-        return render_template("catalog.html", catalog=catalog, ai_enabled=bool(ai))
+        return render_template(
+            "catalog.html", catalog=catalog, ai_enabled=bool(ai),
+            embedded=request.path == "/_workspace/studio",
+        )
 
     @app.route("/api/catalog")
     def search():

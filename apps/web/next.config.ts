@@ -17,8 +17,8 @@ const config: NextConfig = {
       afterFiles: [
         { source: "/api/v2/:path*", destination: `${API}/api/v2/:path*` },
         { source: "/legacy", destination: `${LEGACY}/` },
-        { source: "/lens", destination: `${LEGACY}/lens` },
-        { source: "/studio", destination: `${LEGACY}/studio` },
+        { source: "/_workspace/lens", destination: `${LEGACY}/_workspace/lens` },
+        { source: "/_workspace/studio", destination: `${LEGACY}/_workspace/studio` },
         { source: "/static/:path*", destination: `${LEGACY}/static/:path*` },
         { source: "/api/v1/:path*", destination: `${LEGACY}/api/v1/:path*` },
         { source: "/api/catalog", destination: `${LEGACY}/api/catalog` },
@@ -38,6 +38,10 @@ const config: NextConfig = {
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       ],
+    }, {
+      // Only the two workspace documents may be framed by the same origin.
+      source: "/_workspace/:workspace(lens|studio)",
+      headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
     }];
   },
 };

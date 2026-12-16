@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
 
-const SHOTS = join(process.cwd(), "..", "..", "docs", "screens", "after-nextjs");
 const themes = ["dark", "light"] as const;
 
 async function open(page: Page, theme: (typeof themes)[number], path = "/") {
@@ -10,44 +7,48 @@ async function open(page: Page, theme: (typeof themes)[number], path = "/") {
   await page.goto(path);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 }
+const toFound = (page: Page) => page.evaluate(() => document.getElementById("found")?.scrollIntoView());
 
 for (const theme of themes) {
   test.describe(`Discover (${theme})`, () => {
-    test("renders hero, pipeline and honestly labelled products", async ({ page }) => {
+    test("renders the optical hero without console errors", async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
       await open(page, theme);
-      await expect(page.getByRole("heading", { level: 1 })).toContainText("Point at anything in a video");
-      await expect(page.getByRole("button", { name: /search the catalog for headphones/i })).toBeVisible();
-      await expect(page.locator("article")).toHaveCount(12);
-      const badges = await page.locator("article [data-kind]").evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));
-      expect(badges.length).toBe(12);
-      expect(badges.every((k) => k === "demo" || k === "historical")).toBe(true);
-      await page.getByRole("button", { name: "Compare", exact: true }).first().isVisible().catch(() => undefined);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute("aria-label", /Look at anything\. Find it everywhere\./);
+      await expect(page.locator("canvas")).toBeVisible();
+      await expect(page.getByText("Boxes are curated, not model output.")).toBeVisible();
       expect(errors, errors.join("\n")).toEqual([]);
+    });
+
+    test("scroll story pins the scene and reveals each chapter", async ({ page }) => {
+      await open(page, theme);
+      const vh = page.viewportSize()!.height;
+      await page.waitForTimeout(800);
+      for (const [y, name] of [[1.6, /Point at one thing/], [2.5, /Know what it is/], [3.8, /Then find it/]] as const) {
+        await page.evaluate((v) => window.scrollTo(0, v), Math.round(y * vh));
+        await expect(page.getByRole("heading", { level: 2, name })).toHaveCSS("opacity", "1", { timeout: 6000 });
+        expect(await page.locator(".optic-stage").evaluate(e => e.getBoundingClientRect().top)).toBe(0);
+      }
+      await expect(page.locator(".optic-stage")).toHaveCSS("position", "sticky");
+    });
+
+    test("found section lists matches with honest price labels", async ({ page }) => {
+      await open(page, theme);
+      await toFound(page);
+      await expect(page.locator("#found li")).toHaveCount(4);
+      const kinds = await page.locator("#found [data-kind]").evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));
+      expect(kinds.length).toBe(4);
+      expect(kinds.every((k) => k === "demo" || k === "historical")).toBe(true);
     });
 
     test("has no horizontal overflow", async ({ page }) => {
       await open(page, theme);
-      await page.locator("article").first().waitFor();
+      await toFound(page);
+      await page.locator("#found li").first().waitFor();
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over).toBeLessThanOrEqual(0);
-    });
-
-    test("pipeline steps are interactive", async ({ page }) => {
-      await open(page, theme);
-      await page.getByRole("button", { name: "Identify" }).click();
-      await expect(page.getByRole("status").filter({ hasText: "MobileNet" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Identify" })).toHaveAttribute("aria-pressed", "true");
-    });
-
-    test("captures screenshots", async ({ page }, info) => {
-      mkdirSync(SHOTS, { recursive: true });
-      await open(page, theme);
-      await page.locator("article").first().waitFor();
-      await page.waitForTimeout(1600);
-      await page.screenshot({ path: join(SHOTS, `discover-${info.project.name}-${theme}.png`), fullPage: false });
     });
   });
 }
@@ -62,19 +63,46 @@ test("theme choice persists across reloads", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", after);
 });
 
-test("search filters the catalog and shows an honest empty state", async ({ page }) => {
+test("search filters the catalogue and shows an honest empty state", async ({ page }) => {
   await open(page, "dark");
-  await page.getByRole("button", { name: "Filters" }).click();
-  await page.getByPlaceholder(/beach bag/i).fill("lamp");
-  await expect(page.locator("article")).toHaveCount(1);
-  await expect(page.locator("article")).toContainText("Lamp");
-  await page.getByPlaceholder(/beach bag/i).fill("zzzz nothing");
+  await toFound(page);
+  const box = page.getByPlaceholder(/lamp under 2000/i);
+  await box.fill("lamp");
+  await expect(page.locator("#found li").filter({ hasText: /lamp/i }).first()).toBeVisible();
+  const rows = page.locator("#found li");
+  await expect(rows.locator("[data-kind]")).toHaveCount(await rows.count());
+  await expect(rows.locator('[data-kind="live"]')).toHaveCount(0);
+  await box.fill("zzzz nothing");
   await expect(page.getByText("Nothing fits yet")).toBeVisible();
+});
+
+test("a curated box searches the catalogue for that object", async ({ page }) => {
+  await open(page, "dark");
+  const vh = page.viewportSize()!.height;
+  await page.waitForTimeout(800);
+  await page.evaluate((v) => window.scrollTo(0, v), Math.round(1.6 * vh));
+  const boxes = page.getByRole("button", { name: /search the catalogue for/i });
+  await expect(boxes).toHaveCount(4);
+  for (const box of await boxes.all()) {
+    await expect(box).toBeEnabled();
+    await expect(box).toHaveCSS("opacity", "1");
+    expect(await box.evaluate(e => {
+      const r = e.getBoundingClientRect();
+      return r.left >= 0 && r.top >= 56 && r.right <= innerWidth && r.bottom <= innerHeight;
+    })).toBe(true);
+    await box.click({ trial: true });
+  }
+  await boxes.last().click();
+  await expect(page.getByRole("searchbox")).toHaveValue("mouse");
+  await expect(page.locator("#found-h")).toContainText(/your matches/i, { timeout: 8000 });
+  await expect(page.locator("#found li").first()).toBeVisible();
 });
 
 test("saving a product persists through the legacy library", async ({ page }) => {
   await open(page, "dark");
-  const first = page.locator("article").first();
+  await toFound(page);
+  const first = page.locator("#found li").first();
+  await first.waitFor();
   const name = (await first.locator("h3").innerText()).trim();
   const heart = first.getByRole("button", { name: new RegExp(`(save|remove) ${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i") });
   const was = await heart.getAttribute("aria-pressed");
@@ -82,9 +110,10 @@ test("saving a product persists through the legacy library", async ({ page }) =>
   await expect(heart).toHaveAttribute("aria-pressed", was === "true" ? "false" : "true");
   await page.waitForTimeout(600);
   await page.reload();
-  const again = page.locator("article").first().getByRole("button", { name: /(save|remove)/i });
+  await toFound(page);
+  const again = page.locator("#found li").first().getByRole("button", { name: /(save|remove)/i });
   await expect(again).toHaveAttribute("aria-pressed", was === "true" ? "false" : "true");
-  await again.click(); // restore the original state
+  await again.click();
   await expect(again).toHaveAttribute("aria-pressed", was ?? "false");
 });
 
@@ -107,4 +136,96 @@ test("command palette opens with Ctrl+K and navigates", async ({ page }) => {
   await input.fill("studio");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/studio$/);
+});
+
+test("a query opens its matches directly and resets to the four sample products", async ({ page }) => {
+  await open(page, "light", "/?q=lamp");
+  const search = page.getByRole("searchbox");
+  await expect(search).toHaveValue("lamp");
+  await expect(search).toBeInViewport();
+  await page.getByRole("button", { name: "In scene", exact: true }).click();
+  await expect(search).toHaveValue("");
+  await expect(page.locator(".match-sheet [data-kind=demo]")).toHaveCount(4);
+});
+
+test("reduced motion exposes all objects without pinning and supports keyboard search", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "light");
+  const targets = page.locator(".optic-target");
+  await expect(targets.last()).toHaveAttribute("tabindex", "0");
+  await expect(page.locator(".optic-stage")).toHaveCSS("position", "relative");
+  expect(await page.locator(".optic-story").evaluate(e => e.clientHeight)).toBe(page.viewportSize()!.height);
+  await targets.first().focus();
+  await page.keyboard.press("Tab");
+  await expect(targets.nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  const input = page.getByRole("searchbox");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("lamp");
+  await expect(input).toBeInViewport();
+});
+
+test("WebGL fallback keeps the image aligned with every marker", async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+        return type.includes("webgl") ? null : Reflect.apply(getContext, this, [type, ...args]);
+      },
+    });
+  });
+  await open(page, "dark");
+  const image = page.locator(".optic-story img");
+  await expect(image).toBeAttached();
+  await page.evaluate(() => window.scrollTo(0, 1.55 * innerHeight));
+  await expect(page.locator(".optic-target").last()).toBeEnabled();
+  await expect(page.locator(".optic-target").last()).toHaveCSS("opacity", "1");
+  expect(await image.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return [...document.querySelectorAll(".optic-target")].every((el) => {
+      const box = el.getBoundingClientRect();
+      return box.left >= r.left && box.right <= r.right && box.top >= r.top && box.bottom <= r.bottom;
+    });
+  })).toBe(true);
+  await page.locator(".optic-target").nth(2).click();
+  await expect(page.getByRole("searchbox")).toHaveValue("stand");
+});
+
+test("resizing a pinned scene preserves buffer aspect ratio", async ({ page }) => {
+  await open(page, "light");
+  await expect(page.locator(".optic-stage")).toHaveCSS("position", "sticky");
+  await page.evaluate(() => window.scrollTo(0, 1.55 * innerHeight));
+  await expect(page.locator(".optic-target").last()).toHaveCSS("opacity", "1");
+  const viewport = page.viewportSize()!.width < 1000 ? { width: 1440, height: 900 } : { width: 390, height: 844 };
+  await page.setViewportSize(viewport);
+  await expect.poll(() => page.locator(".optic-story canvas").evaluate((canvas: HTMLCanvasElement) =>
+    Math.abs(canvas.width / canvas.height - innerWidth / innerHeight)
+  )).toBeLessThan(.01);
+  await expect(page.locator(".optic-stage")).toHaveCSS("position", "sticky");
+});
+
+test("failed discovery queries can be retried", async ({ page }) => {
+  await page.route("**/api/v2/discover*", route => route.fulfill({ status: 503, body: "{}" }));
+  await open(page, "dark");
+  await expect(page.getByText("Could not load products.", {exact: false})).toBeVisible();
+  await page.unroute("**/api/v2/discover*");
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator(".match-sheet [data-kind]")).toHaveCount(4);
+});
+
+test("discovery services agree on the catalogue and reject a foreign write", async ({ request }) => {
+  const [legacy, next] = await Promise.all(["/api/v1/discover", "/api/v2/discover"].map(async (url) => {
+    const response = await request.get(url);
+    expect(response.ok()).toBe(true);
+    return response.json();
+  }));
+  expect(legacy.total).toEqual(next.total);
+  expect(legacy.items.map((item: {id: string}) => item.id)).toEqual(next.items.map((item: {id: string}) => item.id));
+  const workspace = await request.get("/api/v1/workspace");
+  const response = await request.put("/api/v1/library", {
+    headers: { Origin: "http://127.0.0.1:3001", "X-Workspace": (await workspace.json()).generation },
+    data: {},
+  });
+  expect(response.status()).toBe(403);
+  expect((await response.json()).error).toBe("Invalid origin.");
 });

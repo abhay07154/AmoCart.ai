@@ -1,0 +1,83 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "motion/react";
+import Link from "next/link";
+import { Search, Heart } from "lucide-react";
+import { fetchDiscover, type DiscoverItem } from "@/lib/api";
+import { formatPaise, spriteStyle } from "@/lib/format";
+import { PriceBadge } from "@/components/discover/price-badge";
+import { useSaved } from "@/components/discover/use-saved";
+import SplitText from "@/components/vendor/split-text";
+
+import { cn } from "@/lib/cn";
+import { RETICLES } from "./optics-scene";
+
+export function ResultRow({ item, index, saved, onToggle }: { item: DiscoverItem; index: number; saved: boolean; onToggle: (id: string, active: boolean) => void }) {
+  const sprite = spriteStyle(item.art);
+  return (
+    <motion.li initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-8% 0px" }} transition={{ duration: 0.6, delay: (index % 4) * 0.07, ease: [0.16, 1, 0.3, 1] }}
+      className="match-line group grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-5 border-t border-border py-5 transition-colors hover:border-[var(--reticle)] max-sm:grid-cols-[56px_minmax(0,1fr)_auto] max-sm:gap-3">
+      <div className="match-art size-[72px] overflow-hidden rounded-lg bg-[#f2eee8] max-sm:size-14">
+        {sprite ? <div role="img" aria-label={item.name} className="size-full bg-no-repeat transition-transform duration-700 group-hover:scale-110" style={sprite} /> : <div className="grid size-full place-items-center p-1 text-center font-mono text-[11px] text-slate-700" aria-hidden>#{String(index + 1).padStart(2, "0")}</div>}
+      </div>
+      <div className="min-w-0">
+        <p className="font-mono text-[11px] text-fg-3 [overflow-wrap:anywhere]">{item.kind} · {item.source}</p>
+        <h3 className="line-clamp-2 text-[clamp(17px,1.6vw,22px)] font-medium tracking-[-0.02em]">{item.name}</h3>
+        <p className="mt-0.5 line-clamp-1 text-[13px] text-fg-2">{item.reason}</p>
+      </div>
+      <div className="match-meta flex items-center gap-4 max-sm:flex-col max-sm:items-end max-sm:gap-1.5">
+        <div className="text-right"><div className="text-[clamp(20px,2vw,28px)] font-semibold tabular-nums tracking-[-0.03em]">{formatPaise(item.price_paise)}</div><PriceBadge kind={item.price_kind} className="mt-0.5" /></div>
+        <button type="button" aria-pressed={saved} aria-label={saved ? `Remove ${item.name} from saved` : `Save ${item.name}`} onClick={() => onToggle(item.id, !saved)}
+          className={cn("grid size-10 place-items-center rounded-full border transition-[transform,background-color,border-color] hover:scale-105 active:scale-95", saved ? "border-transparent bg-accent-bg text-white" : "border-border-strong text-fg-2 hover:border-[var(--reticle)] hover:text-fg")}>
+          <Heart className={cn("size-[18px]", saved && "fill-current")} strokeWidth={1.7} aria-hidden />
+        </button>
+      </div>
+    </motion.li>
+  );
+}
+
+export function FoundSection({ query, onQuery }: { query: string; onQuery: (q: string) => void }) {
+  const saved = useSaved();
+  const term = query.trim();
+  // Both catalogues lead with the studio sample. Match IDs, never unrelated top-ranked results.
+  const { data, isPending: loading, isError: failed, refetch } = useQuery({
+    queryKey: ["found", term],
+    queryFn: ({ signal }) => fetchDiscover({ q: term }, signal),
+    staleTime: 300_000,
+  });
+  const rows = data?.items ?? [];
+  const items = term ? rows : RETICLES.flatMap(({ product }) =>
+    rows.filter((row) => row.id === product)
+  );
+
+  return (
+    <section id="found" aria-labelledby="found-h" className="relative mx-auto max-w-[1360px] px-[clamp(16px,3vw,32px)] pb-28 pt-[clamp(72px,12vh,160px)]">
+      <p className="mb-4 font-mono text-xs text-[var(--reticle)]">{term ? "Search" : "From the sample scene"}</p>
+      <div id="found-h" role="heading" aria-level={2}><SplitText key={term ? "matches" : "scene"} text={term ? "Your matches." : "Found in frame."} tag="span" splitType="chars" effect="rise" trigger="view" className="block text-[clamp(38px,7.4vw,108px)] font-extrabold leading-[0.9] tracking-[-0.06em]" /></div>
+      <label className="relative mt-6 block max-w-[560px]"><span className="sr-only">Search the catalogue</span>
+        <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-[18px] -translate-y-1/2 text-fg-3" aria-hidden />
+        <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} maxLength={120} placeholder="Search the catalogue: “lamp under 2000”"
+          className="h-12 w-full rounded-xl border border-border-strong bg-surface/70 pl-11 pr-4 text-[15px] outline-none backdrop-blur transition-colors placeholder:text-fg-3 hover:border-[var(--reticle)] focus-visible:border-[var(--reticle)]" />
+      </label>
+      <div className="match-terms" role="group" aria-label="Sample searches">
+        {[{label:"In scene",term:""},...RETICLES].map(({term: value,label})=>(
+          <button key={value} type="button" aria-pressed={term.toLowerCase()===value} onClick={()=>onQuery(value)} aria-label={label}>
+            <span className="max-sm:hidden">{label}</span>
+            <span className="sm:hidden">{value === "lamp" ? "Lamp" : value === "stand" ? "Stand" : label}</span>
+          </button>
+        ))}
+      </div>
+      <div role="status" aria-live="polite" className="mt-4 min-h-5 font-mono text-[13px] text-fg-2">
+        {loading ? "Finding products…" : failed ? "Could not load products." : items.length === 0 ? "Nothing fits yet. Adjust your search." : ""}
+        {failed && <button className="ml-3 underline" type="button" onClick={() => void refetch()}>Retry</button>}
+        {saved.unavailable && <span className="ml-3 text-warning">Saving is unavailable right now.</span>}
+      </div>
+      <ul className={term?"mt-2":"match-sheet"}>
+        {items.map((item, i) => <ResultRow key={item.id} item={item} index={i} saved={saved.has(item.id)} onToggle={saved.toggle} />)}
+        {loading && Array.from({ length: 4 }, (_, i) => <li key={i} className="skeleton my-3 h-[98px] rounded-xl" />)}
+      </ul>
+      <p className="mt-6 max-w-[62ch] text-[13px] text-fg-2">Historical prices may have changed. <Link className="underline underline-offset-4" href={term?`/lens?q=${encodeURIComponent(term)}`:"/lens"}>Compare retailers in Lens ↗</Link></p>
+    </section>
+  );
+}

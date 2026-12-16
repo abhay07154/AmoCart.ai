@@ -116,7 +116,7 @@ const workspace=(()=>{
      root.append(block)
    }
    const lensLink=get('comparison').querySelector<HTMLAnchorElement>('a[data-route]')
-   if(lensLink)lensLink.hidden=location.pathname==='/lens'
+   if(lensLink)lensLink.hidden=location.pathname.endsWith('/lens')
    get('difference').textContent=pair.length===2?'Recorded gap ₹'+(Math.abs(pair[0].price-pair[1].price)/100).toLocaleString('en-IN')+'. Models and dates may differ. Verify prices at the store.':'Select two products in Discover or Video Lens to compare.'
    get<HTMLDialogElement>('comparison').showModal()
  }

@@ -9,8 +9,13 @@
 <script src="/static/model/tf.min.js" defer></script>
 <script type="module" src="/static/lens.js"></script>
 <link rel="stylesheet" href="/static/shell-legacy.css">
+{% if embedded %}
+<script src="/static/theme.js"></script>
+<script defer src="/static/workspace-frame.js"></script>
+<link rel="stylesheet" href="/static/workspace-frame.css">
+{% endif %}
 </head>
-<body>
+<body{% if embedded %} class="amo-embedded" data-workspace="lens"{% endif %}>
 {% include 'shell_legacy.html' %}
 
 <main>

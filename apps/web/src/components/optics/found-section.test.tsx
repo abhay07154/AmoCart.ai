@@ -2,29 +2,31 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DiscoverItem } from "@/lib/api";
-import { ProductCard } from "./product-card";
+import { ResultRow } from "./found-section";
 
-const item: DiscoverItem = { id: "DEMO-AUD-001", name: "Over-Ear Wireless Headphones", kind: "Headphones", tags: "", art: 8, source: "Studio demo", reason: "", price_paise: 249900, price_kind: "demo" };
+const item: DiscoverItem = { id: "DEMO-AUD-001", name: "Over-Ear Wireless Headphones", kind: "Headphones", tags: "", art: 8, source: "Studio demo", reason: "Matches headphones", price_paise: 249900, price_kind: "demo" };
+const row = (props: Partial<Parameters<typeof ResultRow>[0]> = {}) =>
+  render(<ul><ResultRow item={item} index={0} saved={false} onToggle={() => {}} {...props} /></ul>);
 
-describe("ProductCard", () => {
+describe("ResultRow", () => {
   it("shows the price with its provenance label", () => {
-    render(<ProductCard item={item} saved={false} onToggleSave={() => {}} />);
+    row();
     expect(screen.getByText("₹2,499")).toBeInTheDocument();
     expect(screen.getByText("Demo price")).toHaveAttribute("data-kind", "demo");
   });
-  it("labels historical prices as historical, never live", () => {
-    render(<ProductCard item={{ ...item, price_kind: "historical" }} saved={false} onToggleSave={() => {}} />);
+  it("never labels a historical price as live", () => {
+    row({ item: { ...item, price_kind: "historical" } });
     expect(screen.getByText("Historical price")).toBeInTheDocument();
     expect(screen.queryByText("Live price")).not.toBeInTheDocument();
   });
-  it("toggles saved state through the callback", async () => {
+  it("saves through the callback and exposes pressed state", async () => {
     const onToggle = vi.fn();
-    render(<ProductCard item={item} saved={false} onToggleSave={onToggle} />);
+    row({ onToggle });
     await userEvent.click(screen.getByRole("button", { name: /save over-ear/i }));
     expect(onToggle).toHaveBeenCalledWith("DEMO-AUD-001", true);
   });
-  it("exposes the pressed state when saved", () => {
-    render(<ProductCard item={item} saved onToggleSave={() => {}} />);
+  it("reflects the saved state", () => {
+    row({ saved: true });
     expect(screen.getByRole("button", { name: /remove over-ear/i })).toHaveAttribute("aria-pressed", "true");
   });
 });

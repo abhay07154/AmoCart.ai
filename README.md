@@ -112,3 +112,15 @@ cd apps/web && cp .env.example .env.local && npm ci && npm run dev
 ```
 
 Checks: `python -m unittest discover -s tests` (Flask), `cd services/api && pytest && ruff check .`, `cd apps/web && npm run typecheck && npm run lint && npm test && npx playwright test`.
+
+### Local Discover review
+
+With the three project environments already installed, run one command at the repository root. Ports 3000, 5314 and 8014 must be free. Stop the group with Ctrl+C.
+
+```sh
+.venv/bin/python scripts/discover_local.py demo
+# Or use the reviewed, noncommercial historical snapshot kept outside Git.
+.venv/bin/python scripts/discover_local.py validated /absolute/path/to/amocart-catalog.validated.json
+```
+
+The launcher builds Next with both loopback rewrites and starts Flask and FastAPI against the same studio catalogue. Validated mode adds the SHA-256 checked historical archive to both discovery indexes. Search prices are labelled per row. The four illustrated examples remain demos. Neither mode fetches live prices. Keep the archive local and use demo mode for public previews.

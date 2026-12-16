@@ -1,14 +1,16 @@
-<header class="shell">
+<header class="shell"{% if embedded %} aria-label="Workspace controls"{% endif %}>
+{% if not embedded %}
 <a class="wordmark" href="/"><img src="/static/ribbon.svg" width="33" alt="">AmoCart</a>
 <nav aria-label="Main">
 {% for path,label in [('/','Discover'),('/lens','Video Lens'),('/studio','Studio')] %}
 <a data-route href="{{path}}" {% if request.path==path %}aria-current="page"{% endif %}>{{label}}</a>
 {% endfor %}
 </nav>
+{% endif %}
 <div class="shelves">
 <button id="shortlist" aria-haspopup="dialog">Compare<span></span></button>
-<a id="{{ 'saved' if request.path=='/' else 'favorites' }}" href="/?panel=saved">Saved</a>
-<a id="bag" href="/?panel=bag">Bag <span id="{{ 'count' if request.path=='/' else 'bag-size' }}"></span></a>
+<a id="{{ 'saved' if request.path in ['/', '/legacy'] else 'favorites' }}" href="{{ '/legacy' if embedded else '/' }}?panel=saved">Saved</a>
+<a id="bag" href="{{ '/legacy' if embedded else '/' }}?panel=bag">Bag <span id="{{ 'count' if request.path in ['/', '/legacy'] else 'bag-size' }}"></span></a>
 <button id="account" aria-haspopup="dialog">Sign in</button>
 </div>
 </header>

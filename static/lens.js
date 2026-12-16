@@ -347,7 +347,7 @@ el('second').onclick = () => {
     movie.addEventListener('seeked', () => void identify(), { once: true });
 };
 el('upload').onclick = () => file.click();
-el('reset').onclick = () => location.assign('/lens');
+el('reset').onclick = () => window.amoWorkspaceNavigate ? window.amoWorkspaceNavigate('/lens') : location.assign('/lens');
 file.onchange = () => {
     const f = file.files?.[0];
     if (!f)

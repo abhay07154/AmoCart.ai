@@ -1,4 +1,7 @@
 import {classify} from './classifier.js'
+declare global {
+  interface Window { amoWorkspaceNavigate?: (href: string) => void }
+}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const movie=el<HTMLVideoElement>('movie'), photo=el<HTMLImageElement>('photo'),stage=el('stage'),box=el('box'),crop=el<HTMLCanvasElement>('crop'),query=el<HTMLInputElement>('query'),signal=el('signal'),seek=el<HTMLInputElement>('seek'),file=el<HTMLInputElement>('file'),notice=el('notice'),items=el('items'),order=el<HTMLSelectElement>('order')
 type Offer={id?:string,name:string,store:string,date:string|null,paise:number|null,url:string,image:string,shopping?:boolean}
@@ -243,7 +246,7 @@ el('second').onclick=()=>{
   movie.addEventListener('seeked',()=>void identify(),{once:true})
 }
 el('upload').onclick=()=>file.click()
-el('reset').onclick=()=>location.assign('/lens')
+el('reset').onclick=()=>window.amoWorkspaceNavigate ? window.amoWorkspaceNavigate('/lens') : location.assign('/lens')
 file.onchange=()=>{
   const f=file.files?.[0];if(!f)return
   pause();cancel();invalidate();ready=false;query.value='';el('alternatives').replaceChildren();crop.getContext('2d')!.clearRect(0,0,224,224);history.replaceState(null,'','/lens');workspace.links('')

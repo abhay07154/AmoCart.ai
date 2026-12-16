@@ -62,7 +62,10 @@ if (preview) {
         try {
             const frame = { time: Date.now(), data: preview.toDataURL("image/jpeg", .92) };
             sessionStorage.setItem("amo-transfer", JSON.stringify(frame));
-            location.assign("/lens#selection");
+            if (window.amoWorkspaceNavigate)
+                window.amoWorkspaceNavigate("/lens#selection");
+            else
+                location.assign("/lens#selection");
         }
         catch {
             matches.textContent = "Cannot pass this selection. Open the video directly in Lens.";

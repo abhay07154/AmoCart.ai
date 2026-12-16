@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { DiscoverView } from "@/components/discover/discover-view";
+import { DiscoverPage } from "@/components/optics/discover-page";
 
 export default function Discover() {
   return (
-    <Suspense fallback={<div className="mx-auto h-[420px] max-w-[1360px] px-8 pt-12"><div className="skeleton h-full rounded-2xl" /></div>}>
-      <DiscoverView />
+    <Suspense fallback={<div className="h-svh" />}>
+      <DiscoverPage />
     </Suspense>
   );
 }
