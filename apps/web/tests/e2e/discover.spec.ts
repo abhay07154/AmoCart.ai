@@ -28,7 +28,8 @@ for (const theme of themes) {
       await page.waitForTimeout(800);
       for (const [y, name] of [[1.6, /Point at one thing/], [2.5, /Know what it is/], [3.8, /Then find it/]] as const) {
         await page.evaluate((v) => window.scrollTo(0, v), Math.round(y * vh));
-        await expect(page.getByRole("heading", { level: 2, name })).toHaveCSS("opacity", "1", { timeout: 6000 });
+        // The chapter fades in on a scrubbed timeline and settles asymptotically, so "fully visible" means close to 1.
+        await expect.poll(async () => Number(await page.getByRole("heading", { level: 2, name }).evaluate((e) => getComputedStyle(e).opacity)), { timeout: 6000 }).toBeGreaterThan(0.97);
         expect(await page.locator(".optic-stage").evaluate(e => e.getBoundingClientRect().top)).toBe(0);
       }
       await expect(page.locator(".optic-stage")).toHaveCSS("position", "sticky");
@@ -175,7 +176,7 @@ test("WebGL fallback keeps the image aligned with every marker", async ({ page }
     });
   });
   await open(page, "dark");
-  const image = page.locator(".optic-story img");
+  const image = page.locator('.optic-story img[alt=""][aria-hidden="true"]'); // the fallback scene, not the captioned hero images
   await expect(image).toBeAttached();
   await page.evaluate(() => window.scrollTo(0, 1.55 * innerHeight));
   await expect(page.locator(".optic-target").last()).toBeEnabled();
