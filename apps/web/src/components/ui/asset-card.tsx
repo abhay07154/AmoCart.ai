@@ -58,9 +58,9 @@ export function AssetCard({
       transition={{ duration: 0.18 }}
       onClick={onSelect}
       className={cn(
-        "group relative flex items-center gap-3 rounded-2xl border p-3 transition-colors",
-        "bg-surface-2/65 border-border hover:border-border-strong hover:bg-surface-2",
-        (compared || selected) && "border-cyan/60 bg-cyan-soft/35",
+        "group relative flex items-center gap-3 rounded-2xl border p-3 transition-[border-color,background-color,box-shadow,transform] duration-200",
+        "bg-surface-2/65 border-border hover:-translate-y-0.5 hover:border-[var(--reticle)]/55 hover:bg-surface-2 hover:shadow-[0_14px_30px_-16px_rgba(147,51,234,0.38)]",
+        (compared || selected) && "border-[var(--reticle)]/75 bg-[var(--reticle)]/10 shadow-[0_0_24px_-10px_rgba(168,85,247,0.55)]",
         onSelect && "cursor-pointer",
         className
       )}

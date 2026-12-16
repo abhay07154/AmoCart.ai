@@ -35,8 +35,8 @@ import {
 type Rect = [number, number, number, number];
 type SortMode = "best" | "low" | "high";
 
-const DEMO_RECT: Rect = [0.76, 0.74, 0.21, 0.16];
-const SECOND_RECT: Rect = [0.25, 0.25, 0.5, 0.5];
+const DEMO_RECT: Rect = [0.7, 0.24, 0.27, 0.33];
+const SECOND_RECT: Rect = [0.34, 0.02, 0.16, 0.15];
 
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value));
 
@@ -64,11 +64,11 @@ export function LensWorkspace() {
   const searchAbortRef = useRef<AbortController | null>(null);
   const initializedRef = useRef(false);
 
-  const [mediaKind, setMediaKind] = useState<"video" | "image">("video");
+  const [mediaKind, setMediaKind] = useState<"video" | "image">("image");
   const [isCustomMedia, setIsCustomMedia] = useState(false);
   const [mediaReady, setMediaReady] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
-  const [sceneLabel, setSceneLabel] = useState("01 · Golden hour");
+  const [sceneLabel, setSceneLabel] = useState("01 · Peaky Noir");
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -585,14 +585,17 @@ export function LensWorkspace() {
   return (
     <div className="mx-auto w-full max-w-[1600px] px-[var(--app-gutter)] py-6 lg:py-8">
       {/* Top workspace header */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-6">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-cyan-text">
-            <span className="h-2 w-2 rounded-full bg-cyan shadow-[0_0_8px_var(--cyan)]" />
-            Video Lens · On-Device Vision
+          <div className="mb-3 inline-flex items-center gap-2.5">
+            <span className="optic-chapter-bar" aria-hidden />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--reticle)]/35 bg-[var(--reticle)]/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--reticle)] shadow-[0_0_18px_-6px_rgba(168,85,247,0.55)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--reticle)] shadow-[0_0_8px_var(--reticle)]" />
+              Video Lens · On-Device Vision
+            </span>
           </div>
-          <h1 className="text-3xl font-semibold tracking-[-0.04em] text-fg sm:text-4xl lg:text-[44px] lg:leading-[1.05]">
-            Inspect the <span className="bg-gradient-to-r from-accent-text via-cyan-text to-violet-text bg-clip-text text-transparent">frame.</span>
+          <h1 className="text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-[-0.045em] leading-[1.02] text-fg">
+            Inspect the <span className="bg-gradient-to-r from-[#e9d5ff] via-[#c084fc] to-[#a855f7] bg-clip-text text-transparent">frame.</span>
           </h1>
         </div>
 
@@ -686,7 +689,8 @@ export function LensWorkspace() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   ref={photoRef}
-                  alt="Selected local scene"
+                  src="/assets/peaky-scene.jpg"
+                  alt="Selected scene frame"
                   hidden={mediaKind !== "image"}
                   onLoad={handlePhotoLoaded}
                   onError={() => {

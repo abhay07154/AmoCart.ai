@@ -32,7 +32,7 @@ import {
   type MixPlan,
 } from "@/lib/workspace-store";
 
-const PRESET_QUERIES = ["", "headphones", "lamp", "mouse", "keyboard", "stand", "desk"];
+const PRESET_QUERIES = ["", "flat cap", "wool overcoat", "pocket watch", "leather boots", "glasses", "headphones"];
 
 export function StudioWorkspace() {
   const reduced = useReducedMotion();
