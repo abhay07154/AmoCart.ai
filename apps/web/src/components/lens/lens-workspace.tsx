@@ -589,12 +589,12 @@ export function LensWorkspace() {
         <div>
           <div className="mb-3 inline-flex items-center gap-2.5">
             <span className="optic-chapter-bar" aria-hidden />
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--reticle)]/35 bg-[var(--reticle)]/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--reticle)] shadow-[0_0_18px_-6px_rgba(168,85,247,0.55)]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--reticle)]/35 bg-[var(--reticle)]/10 px-3 py-1 text-[13px] font-medium text-[var(--reticle)] shadow-[0_0_18px_-6px_rgba(168,85,247,0.55)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--reticle)] shadow-[0_0_8px_var(--reticle)]" />
               Video Lens · On-Device Vision
             </span>
           </div>
-          <h1 className="text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-[-0.045em] leading-[1.02] text-fg">
+          <h1 className="font-display text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-[-0.045em] leading-[1.04] text-fg">
             Inspect the <span className="bg-gradient-to-r from-[#e9d5ff] via-[#c084fc] to-[#a855f7] bg-clip-text text-transparent">frame.</span>
           </h1>
         </div>
@@ -893,7 +893,7 @@ export function LensWorkspace() {
                 className="h-[74px] w-[74px] flex-none rounded-xl border border-border-strong bg-surface-2 object-cover"
               />
               <div className="min-w-0 flex-1">
-                <p role="status" className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-cyan-text">
+                <p role="status" className="text-[13px] font-medium text-[var(--reticle)]">
                   {signal}
                 </p>
                 <form
@@ -929,7 +929,7 @@ export function LensWorkspace() {
 
             {alternatives.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-fg-3">Also try:</span>
+                <span className="text-[12.5px] font-medium text-fg-3">Also try:</span>
                 {alternatives.map((guess) => (
                   <button
                     key={guess.name}
@@ -1125,7 +1125,7 @@ export function LensWorkspace() {
 
                       {/* Details */}
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-fg-3">
+                        <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-fg-3">
                           <span className="font-semibold text-fg-2">{offer.store}</span>
                           <span>·</span>
                           <span>{offer.shopping ? `Google Shopping · ${offer.date ?? ""}` : offer.date ?? "Historical"}</span>
@@ -1138,7 +1138,7 @@ export function LensWorkspace() {
                         >
                           {offer.name}
                         </a>
-                        <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-fg">
+                        <div className="mt-1 text-[18px] font-semibold leading-tight tabular-nums text-fg">
                           {offer.paise === null ? "Price unavailable" : formatPaise(offer.paise)}
                         </div>
                       </div>
@@ -1284,7 +1284,7 @@ export function LensWorkspace() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-text">
+                  <p className="text-[13px] font-medium text-[var(--reticle)]">
                     Side-by-Side Shortlist
                   </p>
                   <h2 id="lens-compare-title" className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-fg">
@@ -1312,7 +1312,7 @@ export function LensWorkspace() {
                       }`}
                     >
                       {isLowest && (
-                        <span className="self-start rounded-full bg-success-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-success">
+                        <span className="self-start rounded-full bg-success-soft px-2.5 py-0.5 text-[12px] font-semibold text-success">
                           Lowest recorded
                         </span>
                       )}
@@ -1322,10 +1322,10 @@ export function LensWorkspace() {
                           <img src={item.image} alt="" className="h-full w-full object-contain" />
                         </div>
                       )}
-                      <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-2">
+                      <div className="text-[12.5px] font-medium text-fg-2">
                         {item.source}
                       </div>
-                      <div className="font-mono text-xl font-bold tabular-nums text-fg">
+                      <div className="text-[20px] font-semibold leading-tight tabular-nums text-fg">
                         {item.price !== null ? formatPaise(item.price) : "Check store"}
                       </div>
                       <a

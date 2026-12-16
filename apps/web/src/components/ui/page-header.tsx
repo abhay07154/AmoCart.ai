@@ -31,12 +31,12 @@ export function PageHeader({
       <div>
         <div className="inline-flex items-center gap-2.5">
           <span className="optic-chapter-bar" aria-hidden />
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--reticle)]/35 bg-[var(--reticle)]/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--reticle)] shadow-[0_0_18px_-6px_rgba(168,85,247,0.55)]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--reticle)]/35 bg-[var(--reticle)]/10 px-3 py-1 text-[13px] font-medium text-[var(--reticle)] shadow-[0_0_18px_-6px_rgba(168,85,247,0.55)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--reticle)] shadow-[0_0_8px_var(--reticle)]" />
             {eyebrow}
           </span>
         </div>
-        <h1 className="mt-3.5 text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-[-0.045em] leading-[1.02] text-fg">
+        <h1 className="font-display mt-3.5 text-[clamp(32px,3.8vw,48px)] font-extrabold tracking-[-0.045em] leading-[1.04] text-fg">
           {title}
           {accent && (
             <>
@@ -48,7 +48,7 @@ export function PageHeader({
           )}
         </h1>
         {subtitle && (
-          <p className="mt-2.5 max-w-[64ch] text-[15px] leading-relaxed text-fg-2">
+          <p className="mt-2.5 max-w-[64ch] text-[15.5px] leading-[1.55] text-fg-2">
             {subtitle}
           </p>
         )}

@@ -123,12 +123,12 @@ export function ResultRow({ item, index, saved, onToggle }: { item: DiscoverItem
         ) : sprite ? <div role="img" aria-label={item.name} className="size-full bg-no-repeat transition-transform duration-700 group-hover:scale-110" style={sprite} /> : <div className="grid size-full place-items-center p-1 text-center font-mono text-[11px] text-slate-700" aria-hidden>#{String(index + 1).padStart(2, "0")}</div>}
       </div>
       <div className="min-w-0">
-        <p className="font-mono text-[11px] text-fg-3 [overflow-wrap:anywhere]">{item.kind} · {item.source}</p>
-        <h3 className="line-clamp-2 text-[clamp(17px,1.6vw,22px)] font-medium tracking-[-0.02em]">{item.name}</h3>
-        <p className="mt-0.5 line-clamp-1 text-[13px] text-fg-2">{item.reason}</p>
+        <p className="text-[12.5px] font-medium leading-[1.35] text-fg-3 [overflow-wrap:anywhere]">{item.kind} · {item.source}</p>
+        <h3 className="line-clamp-2 text-[16.5px] font-semibold leading-[1.3] tracking-[-0.015em] text-fg">{item.name}</h3>
+        <p className="mt-0.5 line-clamp-1 text-[13.5px] leading-[1.45] text-fg-2">{item.reason}</p>
       </div>
       <div className="match-meta flex items-center gap-4 max-sm:flex-col max-sm:items-end max-sm:gap-1.5">
-        <div className="text-right"><div className="text-[clamp(20px,2vw,28px)] font-semibold tabular-nums tracking-[-0.03em]">{formatPaise(item.price_paise)}</div><PriceBadge kind={item.price_kind} className="mt-0.5" /></div>
+        <div className="text-right"><div className="text-[20px] font-semibold leading-tight tabular-nums tracking-[-0.02em] text-fg">{formatPaise(item.price_paise)}</div><PriceBadge kind={item.price_kind} className="mt-1" /></div>
         <button type="button" aria-pressed={saved} aria-label={saved ? `Remove ${item.name} from saved` : `Save ${item.name}`} onClick={() => onToggle(item.id, !saved)}
           className={cn("grid size-10 place-items-center rounded-full border transition-[transform,background-color,border-color] hover:scale-105 active:scale-95", saved ? "border-transparent bg-accent-bg text-white" : "border-border-strong text-fg-2 hover:border-[var(--reticle)] hover:text-fg")}>
           <Heart className={cn("size-[18px]", saved && "fill-current")} strokeWidth={1.7} aria-hidden />
@@ -168,7 +168,7 @@ export function FoundSection({ query, onQuery }: { query: string; onQuery: (q: s
         className="mb-4 flex items-center gap-3"
       >
         <span className="optic-chapter-bar" aria-hidden />
-        <p className="optic-chapter-eyebrow font-mono text-xs">{term ? "Search" : "From the sample scene"}</p>
+        <p className="optic-chapter-eyebrow text-[13px] font-medium">{term ? "Search" : "From the sample scene"}</p>
       </motion.div>
       <motion.h2
         id="found-h"
@@ -194,7 +194,7 @@ export function FoundSection({ query, onQuery }: { query: string; onQuery: (q: s
           </button>
         ))}
       </div>
-      <div role="status" aria-live="polite" className="mt-4 min-h-5 font-mono text-[13px] text-fg-2">
+      <div role="status" aria-live="polite" className="mt-4 min-h-5 text-[13.5px] leading-[1.45] text-fg-2">
         {loading ? "Finding products…" : failed ? "Could not load products." : items.length === 0 ? "Nothing fits yet. Adjust your search." : ""}
         {failed && <button className="ml-3 underline" type="button" onClick={() => void refetch()}>Retry</button>}
         {saved.unavailable && <span className="ml-3 text-warning">Saving is unavailable right now.</span>}

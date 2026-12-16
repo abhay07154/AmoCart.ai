@@ -25,7 +25,7 @@ const LINE1 = "Look at anything.";
 const LINE2 = "Find it everywhere.";
 const IMG = "/assets/peaky-scene.jpg";
 
-const heroRadius = (w: number, h: number) => Math.min(h * (w < 960 && h > w ? 0.195 : 0.194), w * 0.31);
+const heroRadius = (w: number, h: number) => Math.min(h * (w < 960 && h > w ? 0.2 : 0.205), w * 0.32);
 const fullRadius = (w: number, h: number) => Math.hypot(w, h) / 2 * 1.05;
 
 function heroComposition(w: number, h: number, iw: number, ih: number) {
@@ -489,9 +489,9 @@ export function OpticsScene({ onSearch, onReady }: {
           <p className="text-right leading-relaxed max-sm:hidden">zoom <span ref={hudZoom} className="text-fg-2">1.00×</span><br />focus <span ref={hudFocus} className="text-fg-2">0.50, 0.50</span></p>
         </div>
 
-        <h1 ref={head} className="optic-title pointer-events-none absolute bottom-[clamp(18px,3vh,40px)] left-[clamp(16px,3vw,32px)] right-[clamp(16px,3vw,32px)] max-lg:bottom-[calc(96px_+_env(safe-area-inset-bottom))] text-[clamp(32px,min(6.4vw,9.2vh),112px)] leading-[0.86] tracking-[-0.055em] text-fg" aria-label={`${LINE1} ${LINE2}`}>
+        <h1 ref={head} className="optic-title pointer-events-none absolute bottom-[clamp(18px,3vh,40px)] left-[clamp(16px,3vw,32px)] right-[clamp(16px,3vw,32px)] max-lg:bottom-[calc(96px_+_env(safe-area-inset-bottom))] text-[clamp(32px,min(6.4vw,9.2vh),112px)] leading-[0.88] tracking-[-0.055em] text-fg" aria-label={`${LINE1} ${LINE2}`}>
           {[{ t: LINE1, w: 800 }, { t: LINE2, w: 265 }].map((line, idx) => (
-            <span key={line.t} className={`block overflow-hidden pb-[0.02em] ${idx === 1 ? "-mt-[0.04em]" : ""}`} aria-hidden>
+            <span key={line.t} className={`block overflow-hidden pb-[0.14em] ${idx === 0 ? "-mb-[0.14em]" : "-mt-[0.02em]"}`} aria-hidden>
               {[...line.t].map((c, i) => <span key={i} data-c data-w={line.w} className="inline-block whitespace-pre" style={{ fontVariationSettings: `"wght" ${line.w}` }}>{c}</span>)}
             </span>
           ))}

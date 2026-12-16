@@ -89,8 +89,8 @@ export function AssetCard({
       {/* Metadata */}
       <div className="min-w-0 flex-1">
         {(store || badge) && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-[0.12em] text-fg-3">
-            {store && <span className="font-semibold text-fg-2">{store}</span>}
+          <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] leading-[1.35] text-fg-3">
+            {store && <span className="font-medium text-fg-2">{store}</span>}
             {store && badge && <span aria-hidden>·</span>}
             {badge && <span className="truncate">{badge}</span>}
           </div>
@@ -102,19 +102,19 @@ export function AssetCard({
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="mt-0.5 line-clamp-2 inline-flex items-baseline gap-1 text-[13.5px] font-medium leading-snug text-fg hover:text-cyan-text transition-colors"
+            className="mt-0.5 line-clamp-2 inline-flex items-baseline gap-1 text-[16px] font-semibold leading-[1.3] tracking-[-0.012em] text-fg transition-colors hover:text-[var(--reticle)]"
           >
             <span>{name}</span>
-            <ExternalLink className="inline h-3 w-3 shrink-0 opacity-50" aria-hidden />
+            <ExternalLink className="inline h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden />
           </a>
         ) : (
-          <p className="mt-0.5 line-clamp-2 text-[13.5px] font-medium leading-snug text-fg">
+          <p className="mt-0.5 line-clamp-2 text-[16px] font-semibold leading-[1.3] tracking-[-0.012em] text-fg">
             {name}
           </p>
         )}
 
         <div className="mt-1 flex items-center gap-2">
-          <span className="font-mono text-[13.5px] font-semibold tabular-nums text-fg">
+          <span className="text-[18px] font-semibold leading-tight tabular-nums tracking-[-0.015em] text-fg">
             {pricePaise !== null ? formatPaise(pricePaise) : "Check store"}
           </span>
         </div>

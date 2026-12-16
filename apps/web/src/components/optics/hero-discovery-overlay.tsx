@@ -141,7 +141,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
           <svg
             aria-hidden="true"
             viewBox="0 0 240 240"
-            className="hero-lightning-ring pointer-events-none absolute -inset-[10%] size-[120%] overflow-visible"
+            className="hero-lightning-ring pointer-events-none absolute -inset-[6%] size-[112%] overflow-visible"
           >
             <path
               className="hero-bolt-a"
@@ -240,7 +240,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
               <span className="text-[12px] font-semibold tracking-[-0.01em] text-fg">{HERO_SCENES[0].title}</span>
               <span className="font-mono text-[10px] text-[var(--reticle)]">01</span>
             </div>
-            <p className="font-mono text-[10px] text-fg-3">{HERO_SCENES[0].vibe}</p>
+            <p className="text-[12px] text-fg-3">{HERO_SCENES[0].vibe}</p>
           </motion.button>
 
           {/* Left-mid: Scene card 2 */}
@@ -266,7 +266,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
               <span className="text-[12px] font-semibold tracking-[-0.01em] text-fg">{HERO_SCENES[1].title}</span>
               <span className="font-mono text-[10px] text-[var(--reticle)]">02</span>
             </div>
-            <p className="font-mono text-[10px] text-fg-3">{HERO_SCENES[1].vibe}</p>
+            <p className="text-[12px] text-fg-3">{HERO_SCENES[1].vibe}</p>
           </motion.button>
 
           {/* Left-lower: Curated Watch / Shoes / Glasses product strip */}
@@ -276,7 +276,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
             transition={{ type: "spring", stiffness: 280, damping: 24, delay: 0.14 }}
             className="hero-float-card hero-float-c pointer-events-auto absolute left-[clamp(24px,3.2vw,64px)] top-[46%] w-[212px] text-left"
           >
-            <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--reticle)]">
+            <div className="mb-2 flex items-center justify-between text-[12px] font-medium text-[var(--reticle)]">
               <span className="inline-flex items-center gap-1">
                 <Sparkles className="size-3" /> Complete look
               </span>
@@ -294,7 +294,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={acc.image} alt={acc.label} className="size-full object-cover transition-transform duration-300 group-hover/acc:scale-110" />
                   </div>
-                  <p className="mt-1 truncate text-center font-mono text-[9px] text-fg-2">{acc.label.split(" ")[1] ?? acc.label}</p>
+                  <p className="mt-1 truncate text-center text-[11px] font-medium text-fg-2">{acc.label.split(" ")[1] ?? acc.label}</p>
                 </Link>
               ))}
             </div>
@@ -323,7 +323,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
               <span className="text-[12px] font-semibold tracking-[-0.01em] text-fg">{HERO_SCENES[2].title}</span>
               <span className="font-mono text-[10px] text-[var(--reticle)]">03</span>
             </div>
-            <p className="font-mono text-[10px] text-fg-3">{HERO_SCENES[2].vibe}</p>
+            <p className="text-[12px] text-fg-3">{HERO_SCENES[2].vibe}</p>
           </motion.button>
 
           {/* Right-mid: Scene card 4 */}
@@ -349,7 +349,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
               <span className="text-[12px] font-semibold tracking-[-0.01em] text-fg">{HERO_SCENES[3].title}</span>
               <span className="font-mono text-[10px] text-[var(--reticle)]">04</span>
             </div>
-            <p className="font-mono text-[10px] text-fg-3">{HERO_SCENES[3].vibe}</p>
+            <p className="text-[12px] text-fg-3">{HERO_SCENES[3].vibe}</p>
           </motion.button>
 
           {/* Right-lower: Live detected product match card */}

@@ -4,14 +4,14 @@
   --app-gutter: clamp(20px, 2.4vw, 44px);
   --app-control-size: 40px;
   --app-control-radius: 12px;
-  --app-nav-size: 14px;
-  --app-icon-size: 16px;
+  --app-nav-size: var(--type-nav, 16px);
+  --app-icon-size: 17px;
   --app-content-width: 100%;
   --app-trace: linear-gradient(90deg, #7c3aed, #c084fc 52%, #a855f7);
 }
 
 html { scroll-padding-top: calc(var(--app-header-height) + 12px); }
-.app-body { padding-bottom: var(--app-dock-clearance); font-size: 16px; }
+.app-body { padding-bottom: var(--app-dock-clearance); font-size: var(--type-body, 15.5px); line-height: var(--leading-body, 1.55); }
 .app-main { min-height: calc(100svh - var(--app-header-height) - var(--app-dock-clearance)); }
 
 .app-header {
@@ -58,6 +58,7 @@ html { scroll-padding-top: calc(var(--app-header-height) + 12px); }
 .app-brand .brand { gap: 10px; }
 .app-brand .mark { width: 34px; height: 34px; }
 .app-wordmark {
+  font-family: var(--font-display);
   font-size: clamp(22px, 1.9vw, 28px);
   font-weight: 780;
   letter-spacing: -0.06em;
@@ -188,13 +189,13 @@ html { scroll-padding-top: calc(var(--app-header-height) + 12px); }
   justify-content: center;
   align-items: center;
   gap: 7px;
-  min-height: 36px;
-  padding-inline: 15px;
+  min-height: 38px;
+  padding-inline: 16px;
   border-radius: 999px;
   color: var(--fg-2);
   font-size: var(--app-nav-size);
-  font-weight: 560;
-  letter-spacing: -0.012em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   transition: color 0.16s, background-color 0.16s;
 }
@@ -205,7 +206,7 @@ html { scroll-padding-top: calc(var(--app-header-height) + 12px); }
   background: rgb(109 40 217 / 0.08);
 }
 .app-nav-link:is(:hover, :focus-visible, [aria-current]) { color: var(--fg); }
-.app-nav-link[aria-current] { font-weight: 660; }
+.app-nav-link[aria-current] { font-weight: 600; }
 .app-nav-link[aria-current] .app-nav-icon { color: var(--reticle); }
 .app-nav-icon {
   width: var(--app-icon-size);
@@ -237,13 +238,13 @@ html { scroll-padding-top: calc(var(--app-header-height) + 12px); }
   height: 20px;
   padding-inline: 6px;
   border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: var(--cyan-text);
-  border: 1px solid color-mix(in srgb, var(--cyan) 32%, transparent);
+  background: rgb(168 85 247 / 0.18);
+  color: var(--reticle);
+  border: 1px solid rgb(168 85 247 / 0.32);
 }
 [data-theme="light"] .app-nav-badge {
   background: rgb(99 102 241 / 0.12);

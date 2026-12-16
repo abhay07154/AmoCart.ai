@@ -11,7 +11,7 @@ const tone: Record<PriceKind, string> = {
 /** Every price on screen carries where it came from. */
 export function PriceBadge({ kind, className }: { kind: PriceKind; className?: string }) {
   return (
-    <span data-kind={kind} className={cn("inline-flex h-5 items-center rounded-md border px-1.5 text-[11px] font-medium", tone[kind], className)}>
+    <span data-kind={kind} className={cn("inline-flex h-5 items-center rounded-md border px-2 text-[12px] font-medium", tone[kind], className)}>
       {PRICE_KIND_LABEL[kind]}
     </span>
   );

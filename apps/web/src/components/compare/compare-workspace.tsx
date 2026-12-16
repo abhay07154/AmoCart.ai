@@ -151,11 +151,11 @@ export function CompareWorkspace() {
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-3">
+                <span className="text-[13px] font-semibold text-fg-2">
                   Slot 0{slotIdx + 1}
                 </span>
                 {isLowest && (
-                  <span className="rounded-full bg-success-soft px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-success">
+                  <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-[12px] font-semibold text-success">
                     Lowest recorded
                   </span>
                 )}
@@ -186,11 +186,11 @@ export function CompareWorkspace() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-cyan-text">
+                      <p className="text-[12.5px] font-medium text-[var(--reticle)]">
                         {item.source || item.kind}
                       </p>
                       <h2 className="text-lg font-semibold leading-snug text-fg">{item.name}</h2>
-                      <p className="font-mono text-2xl font-bold tabular-nums text-fg">
+                      <p className="text-[22px] font-semibold leading-tight tabular-nums text-fg">
                         {item.price !== null ? formatPaise(item.price) : "Check store"}
                       </p>
                     </div>
@@ -198,13 +198,13 @@ export function CompareWorkspace() {
                     {/* Aligned Comparison Rows */}
                     <dl className="mt-auto grid grid-cols-2 gap-2 rounded-xl border border-border bg-surface-2/60 p-3 text-xs">
                       <div>
-                        <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-3">
+                        <dt className="text-[12.5px] font-medium text-fg-3">
                           Category
                         </dt>
                         <dd className="mt-0.5 font-medium text-fg">{item.kind}</dd>
                       </div>
                       <div>
-                        <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-3">
+                        <dt className="text-[12.5px] font-medium text-fg-3">
                           Product ID
                         </dt>
                         <dd className="mt-0.5 truncate font-mono text-fg-2">{item.id}</dd>

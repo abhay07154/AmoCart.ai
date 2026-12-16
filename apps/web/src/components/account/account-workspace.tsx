@@ -118,7 +118,7 @@ export function AccountWorkspace() {
                   <CircleUserRound className="h-6 w-6" aria-hidden />
                 </div>
                 <div>
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-3">
+                  <p className="text-[12.5px] font-medium text-fg-3">
                     {signedInHandle ? "Authenticated Owner" : "Anonymous Local Session"}
                   </p>
                   <h2 className="text-lg font-semibold text-fg">
@@ -184,7 +184,7 @@ export function AccountWorkspace() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block text-xs">
-                    <span className="font-mono uppercase tracking-[0.12em] text-fg-3">Handle</span>
+                    <span className="text-[13px] font-medium text-fg-3">Handle</span>
                     <input
                       type="text"
                       value={handleInput}
@@ -196,7 +196,7 @@ export function AccountWorkspace() {
                     />
                   </label>
                   <label className="block text-xs">
-                    <span className="font-mono uppercase tracking-[0.12em] text-fg-3">
+                    <span className="text-[13px] font-medium text-fg-3">
                       Password (12+ chars)
                     </span>
                     <input
@@ -239,7 +239,7 @@ export function AccountWorkspace() {
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg-3">
+                <p className="text-[12.5px] font-medium text-fg-3">
                   Interface Theme
                 </p>
                 <div className="mt-2 inline-flex rounded-xl border border-border bg-surface-2 p-1">
@@ -270,7 +270,7 @@ export function AccountWorkspace() {
 
               <div>
                 <label className="block">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg-3">
+                  <span className="text-[12.5px] font-medium text-fg-3">
                     Default Retailer Sort
                   </span>
                   <select
@@ -307,7 +307,7 @@ export function AccountWorkspace() {
                   <Heart className="h-3.5 w-3.5 text-accent-text" aria-hidden />
                   Saved Vault
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-fg">{library.saved.length}</p>
+                <p className="mt-1 text-[20px] font-semibold tabular-nums text-fg">{library.saved.length}</p>
               </Link>
               <Link
                 href="/compare"
@@ -317,7 +317,7 @@ export function AccountWorkspace() {
                   <Scale className="h-3.5 w-3.5 text-cyan-text" aria-hidden />
                   Compare Pair
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-fg">{workspace.pair.length} / 2</p>
+                <p className="mt-1 text-[20px] font-semibold tabular-nums text-fg">{workspace.pair.length} / 2</p>
               </Link>
               <Link
                 href="/studio"
@@ -327,7 +327,7 @@ export function AccountWorkspace() {
                   <Layers className="h-3.5 w-3.5 text-violet-text" aria-hidden />
                   Saved Mixes
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-fg">{workspace.mixes.length}</p>
+                <p className="mt-1 text-[20px] font-semibold tabular-nums text-fg">{workspace.mixes.length}</p>
               </Link>
               <Link
                 href="/studio"
@@ -337,7 +337,7 @@ export function AccountWorkspace() {
                   <Cpu className="h-3.5 w-3.5 text-cyan-text" aria-hidden />
                   Analysis History
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-fg">{workspace.history.length}</p>
+                <p className="mt-1 text-[20px] font-semibold tabular-nums text-fg">{workspace.history.length}</p>
               </Link>
             </div>
           </div>

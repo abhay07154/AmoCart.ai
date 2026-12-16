@@ -180,7 +180,7 @@ export function StudioWorkspace() {
           {/* Active Lens Session Card */}
           <div className="rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-sm)]">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-text">
+              <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--reticle)]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
                 Active Lens Session
               </div>
@@ -206,7 +206,7 @@ export function StudioWorkspace() {
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-cyan-text">
+                  <p className="text-[12.5px] font-medium text-[var(--reticle)]">
                     {lensSession.signal}
                   </p>
                   <p className="mt-0.5 truncate text-[15px] font-semibold text-fg">
@@ -250,7 +250,7 @@ export function StudioWorkspace() {
           {/* Persisted Analysis History */}
           <div className="rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-sm)]">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-2">
+              <div className="flex items-center gap-2 text-[13.5px] font-semibold text-fg-2">
                 <Clock className="h-3.5 w-3.5 text-cyan-text" aria-hidden />
                 Analysis Sessions ({history.length})
               </div>
@@ -277,7 +277,7 @@ export function StudioWorkspace() {
                     className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-2/60 px-3 py-2"
                   >
                     <div className="min-w-0">
-                      <span className="inline-block rounded-md bg-surface px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-cyan-text">
+                      <span className="inline-block rounded-md bg-surface px-2 py-0.5 text-[12px] font-medium text-[var(--reticle)]">
                         {evt.mode}
                       </span>
                       <span className="ml-2 truncate text-sm font-medium text-fg">{evt.q}</span>
@@ -309,7 +309,7 @@ export function StudioWorkspace() {
           {/* Saved Scene Mixes */}
           <div className="rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-sm)]">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-2">
+              <div className="flex items-center gap-2 text-[13.5px] font-semibold text-fg-2">
                 <Layers className="h-3.5 w-3.5 text-violet-text" aria-hidden />
                 Saved Mixes ({mixes.length})
               </div>
@@ -394,7 +394,7 @@ export function StudioWorkspace() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <label className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-3 py-1.5 text-xs">
-                  <span className="font-mono text-fg-3">Budget ₹</span>
+                  <span className="text-[13.5px] font-medium text-fg-3">Budget ₹</span>
                   <input
                     type="number"
                     min={0}
@@ -402,7 +402,7 @@ export function StudioWorkspace() {
                     value={budgetInput}
                     onChange={(e) => setBudgetInput(e.target.value)}
                     aria-label="Scene mix budget in rupees"
-                    className="w-20 bg-transparent font-mono font-semibold text-fg outline-none"
+                    className="w-20 bg-transparent text-[15px] font-semibold tabular-nums text-fg outline-none"
                   />
                 </label>
 
@@ -536,7 +536,7 @@ export function StudioWorkspace() {
                   ? "Loading catalog…"
                   : `${catalogQuery.data?.total ?? 0} demo/studio catalog products`}
               </span>
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em]">
+              <span className="text-[12.5px] font-medium text-fg-3">
                 Demo catalog prices
               </span>
             </div>
@@ -581,13 +581,13 @@ export function StudioWorkspace() {
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg-3">
+                      <p className="text-[12.5px] font-medium text-fg-3">
                         {item.category} · Demo
                       </p>
                       <p className="mt-0.5 line-clamp-2 text-[13.5px] font-medium leading-snug text-fg">
                         {item.name}
                       </p>
-                      <p className="mt-1 font-mono text-[13.5px] font-semibold tabular-nums text-fg">
+                      <p className="mt-1 text-[18px] font-semibold leading-tight tabular-nums text-fg">
                         {item.recorded_sale_price_paise !== null
                           ? formatPaise(item.recorded_sale_price_paise)
                           : "Unpriced"}
