@@ -1,0 +1,6 @@
+pyproject.toml
+amocart_api.egg-info/PKG-INFO
+amocart_api.egg-info/SOURCES.txt
+amocart_api.egg-info/dependency_links.txt
+amocart_api.egg-info/requires.txt
+amocart_api.egg-info/top_level.txt

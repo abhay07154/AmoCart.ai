@@ -1,3 +1,8 @@
+"""Legacy webcam/frame-extraction prototype.
+
+The supported entry point for AmoCart is ``catalog_app.py``.
+"""
+
 from flask import Flask, request, jsonify,render_template, Response, request
 app = Flask(__name__)
 import os

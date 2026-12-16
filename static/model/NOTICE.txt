@@ -1,0 +1,7 @@
+TensorFlow.js 4.22.0 (npm @tensorflow/tfjs), Google LLC, Apache 2.0
+ImageNet labels exported as JSON from @tensorflow-models/mobilenet 2.1.1, Copyright 2019 Google LLC, Apache 2.0
+MobileNet v1 1.0 224 classification, Google, Apache 2.0
+https://www.kaggle.com/models/google/mobilenet-v1
+https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_1.0_224/model.json
+Modified packaging only. Weights concatenated in manifest order and manifest rewritten.
+CSP modification to tf.min.js: replaced regeneratorRuntime dynamic assignment with direct globalThis assignment.

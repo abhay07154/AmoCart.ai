@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090B">
+<title>AmoCart.ai — Discover</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/ui.css">
+<link rel="stylesheet" href="/static/shell.css">
+<link rel="stylesheet" href="/static/discover.css">
+<script defer src="/static/workspace.js"></script>
+<script defer src="/static/shell.js"></script>
+<script defer src="/static/pipeline.js"></script>
+<script type="module" src="/static/discover.js"></script>
+</head>
+{% macro icon(path) %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="{{path}}"/></svg>{% endmacro %}
+<body>
+{% include 'shell.html' %}
+<main id="main-content" class="page">
+  {% set demo = "Synthetic" in catalog.source.name %}
+  <section {% if demo %}data-studio{% endif %} class="hero{% if demo %} loft{% endif %}" aria-labelledby="hero-title">
+    <div class="copy">
+      <h1 id="hero-title">Point at anything in a video.<br><span class="grad">Find it at the best price.</span></h1>
+      <p class="lead">AmoCart.ai identifies an object you select in a video or photo, searches retailers, and compares prices side by side.</p>
+      <div class="cta">
+        <a class="btn primary start-lens" href="/lens">{{icon("M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0")}}Open Lens</a>
+        <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button class="btn" id="photo-find" aria-label="Search by photo">{{icon("M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0")}}Search by photo</button>
+        <button class="btn ghost" id="find" aria-label="Search catalog">{{icon("M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0M17 17l5 5")}}Search catalog</button>
+      </div>
+      <dl class="facts">
+        <div><dt>On device</dt><dd>Video and photos stay in your browser</dd></div>
+        <div><dt>Honest prices</dt><dd>Labelled demo, historical or live</dd></div>
+      </dl>
+    </div>
+    <div class="stagewrap">
+      <div class="stage" aria-label="Sample scene with detected objects">
+        <div class="image"><img src="/static/{{ "loft" if demo else "coast" }}.jpg" fetchpriority="high" alt="{{ 'Desk accessories at sunset' if demo else 'Coastal accessories' }}"></div>
+        <div class="scan-beam" aria-hidden="true"></div>
+        <div class="stage-bar"><span class="badge" data-kind="demo">Sample scene</span><span class="mono scene-n"><span id="number">01</span> / 02</span></div>
+        <button class="tag first"><span class="t">{{ "Headphones" if demo else "Sunglasses" }} </span><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></button>
+        <button class="tag second"><span class="t">{{ "Desk lamp" if demo else "Raffia tote" }} </span><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></button>
+        <div class="stage-foot">
+          <p class="readout mono" id="readout" role="status" aria-live="polite">Select a box to search the catalog</p>
+          <div class="pager"><button class="icon-btn" id="prev" aria-label="Previous scene">{{icon("M15 5l-7 7 7 7")}}</button><button class="icon-btn" id="next" aria-label="Next scene">{{icon("M9 5l7 7-7 7")}}</button><button class="btn btn-sm primary" id="shop">Explore scene {{icon("M7 17 17 7M7 7h10v10")}}</button></div>
+        </div>
+      </div>
+      <h2 class="sr-only" id="scene-title">Find it in frame</h2>
+    </div>
+  </section>
+
+  <section class="pipeline" aria-labelledby="pipe-h" data-reveal>
+    <div class="sec-head"><h2 id="pipe-h">From frame to best price</h2><p class="mute">The same five steps run in Lens. Select a step to see what happens.</p></div>
+    <div class="flow-wrap">
+      <ol class="flow" id="flow" style="--p:0">
+        <li><button type="button" data-step="0" aria-pressed="true"><span class="n mono">01</span><span class="ico">{{icon("M4 6h16v12H4zM10 9.5v5l4-2.5z")}}</span><b>Video</b></button></li>
+        <li><button type="button" data-step="1" aria-pressed="false"><span class="n mono">02</span><span class="ico">{{icon("M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2")}}</span><b>Select</b></button></li>
+        <li><button type="button" data-step="2" aria-pressed="false"><span class="n mono">03</span><span class="ico">{{icon("M12 3v3M12 18v3M3 12h3M18 12h3M8.5 12a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0")}}</span><b>Identify</b></button></li>
+        <li><button type="button" data-step="3" aria-pressed="false"><span class="n mono">04</span><span class="ico">{{icon("M4 7h16M4 12h16M4 17h10M18 15l2 2 2-2")}}</span><b>Retailers</b></button></li>
+        <li><button type="button" data-step="4" aria-pressed="false"><span class="n mono">05</span><span class="ico">{{icon("M8 4v16M16 4v16M4 8h4M16 16h4")}}</span><b>Compare</b></button></li>
+      </ol>
+      <div class="flow-detail" id="flow-detail" role="status" aria-live="polite"><p class="step-t">Open a clip or photo</p><p class="mute step-d">Drop a local video or image into Lens. Nothing is uploaded unless you choose an optional cloud step.</p></div>
+    </div>
+  </section>
+
+  <section id="browse" aria-labelledby="heading">
+    <div class="title">
+      <h2 id="heading">Picked for you</h2>
+      <button class="btn btn-sm" id="filters" aria-expanded="false">{{icon("M2 7h10m6 0h4M2 17h4m6 0h10M18 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0")}}Filters</button>
+    </div>
+    <form id="search" hidden>
+      <input type="search" id="q" aria-label="Describe what you want" placeholder="Try “beach bag under ₹2000”" maxlength="120">
+      <select id="kind" aria-label="Category"><option value="">All categories</option></select>
+      <input type="number" id="limit" aria-label="Maximum rupees" min="0" max="100000000" placeholder="Max ₹">
+      <select id="sort" aria-label="Sort order"><option value="best">Best match</option><option value="low">Price ↑</option><option value="high">Price ↓</option></select>
+      <button class="btn primary">Search</button><button class="btn" type="reset" id="clear">Reset</button>
+    </form>
+    <div role="status" id="status"></div>
+    <div class="grid" id="grid"></div>
+    <button class="btn" id="more" hidden>Show more</button>
+  </section>
+
+  <a class="lens-cta" href="/lens" data-reveal><div><span class="eyebrow-mono">Lens</span><h2>From frame to find.</h2><p>Open your own footage, select an object and compare listings.</p><span class="btn primary">Open Lens {{icon("M5 12h14m-5-5 5 5-5 5")}}</span></div></a>
+</main>
+<footer class="site-footer">Editorial images and demo prices are illustrative. {{catalog.source.name}} · {{catalog.source.license}}{% if archive %} · {{archive.metrics.unique_products}} historical records from <a href="https://www.kaggle.com/datasets/karkavelrajaj/amazon-sales-dataset">{{archive.source.name}}</a> · {{archive.source.license}}{% endif %} · <a href="/studio">Studio</a></footer>
+<dialog id="details" aria-labelledby="panel-title">
+  <div class="dialog-head"><h2 id="panel-title"></h2><button aria-label="Close" id="close">{{icon("M5 5l14 14M19 5 5 19")}}</button></div>
+  <div id="body"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<template id="heart">{{icon("M12 21 3 12C-2 5 6-1 12 6 18-1 26 5 21 12Z")}}</template>
+<script type="application/json" id="edit">{{ products|tojson }}</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+[project]
+name = "amocart-api"
+version = "0.1.0"
+description = "AmoCart.ai FastAPI service (strangler migration, ADR 006)"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.168.1",
+  "uvicorn==0.58.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "httpx==0.29.0",
+  "ruff==0.17.7",
+  "pip-audit==2.10.1",
+  "Flask==3.1.3",
+  "Pillow==13.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["amocart_api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]

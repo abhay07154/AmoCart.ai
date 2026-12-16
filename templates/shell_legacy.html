@@ -1,0 +1,32 @@
+<header class="shell">
+<a class="wordmark" href="/"><img src="/static/ribbon.svg" width="33" alt="">AmoCart</a>
+<nav aria-label="Main">
+{% for path,label in [('/','Discover'),('/lens','Video Lens'),('/studio','Studio')] %}
+<a data-route href="{{path}}" {% if request.path==path %}aria-current="page"{% endif %}>{{label}}</a>
+{% endfor %}
+</nav>
+<div class="shelves">
+<button id="shortlist" aria-haspopup="dialog">Compare<span></span></button>
+<a id="{{ 'saved' if request.path=='/' else 'favorites' }}" href="/?panel=saved">Saved</a>
+<a id="bag" href="/?panel=bag">Bag <span id="{{ 'count' if request.path=='/' else 'bag-size' }}"></span></a>
+<button id="account" aria-haspopup="dialog">Sign in</button>
+</div>
+</header>
+<div id="sync-error" role="status" hidden>Sync unavailable. <button type="button">Retry</button></div>
+<dialog id="profile-panel" class="sheet" aria-labelledby="profile-title">
+<button class="dismiss" type="button" aria-label="Close account">×</button>
+<small>AMOCART</small><h2 id="profile-title">Your workspace</h2>
+<p id="owner"></p>
+<form id="identity" method="dialog">
+<label>Handle<input name="handle" autocomplete="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_]{3,32}"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+<div><button value="login">Sign in</button> <button value="register">Create account</button></div>
+<button id="logout" formnovalidate value="logout" hidden>Sign out</button><p id="auth-error" role="alert"></p></form>
+<label>Preferred order <select id="preference"><option value="best">Best match</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label>
+<h3>Recent searches</h3><p>Only search terms are saved. Media stays on this device.</p>
+<div id="recent"></div><button id="erase" hidden>Clear history</button>
+</dialog>
+<dialog id="comparison" class="sheet" aria-labelledby="pair-title">
+<button class="dismiss" aria-label="Close comparison">×</button><small>YOUR SHORTLIST</small>
+<h2 id="pair-title">Side by side</h2><div id="pair"></div><p id="difference"></p>
+<a href="/lens" data-route>Find products in Video Lens ↗</a></dialog>
