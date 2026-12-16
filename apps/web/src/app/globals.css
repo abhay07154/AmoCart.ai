@@ -131,8 +131,8 @@ html.logo-reveal .wm-ai { animation: wm-in 0.6s 0.6s var(--ease-out-expo) both; 
 }
 
 /* optics scene + closer */
-[data-theme="dark"] { --reticle: #22d3ee; --text-glow: rgb(0 0 0 / 0.6); }
-[data-theme="light"] { --reticle: #4338ca; --text-glow: rgb(255 255 255 / 0.75); }
+[data-theme="dark"] { --reticle: #c084fc; --text-glow: rgb(0 0 0 / 0.6); }
+[data-theme="light"] { --reticle: #6d28d9; --text-glow: rgb(255 255 255 / 0.75); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes cue { 0% { transform: translateY(-12px); } 100% { transform: translateY(32px); } }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--gap))); } }
@@ -160,25 +160,140 @@ html.logo-reveal .wm-ai { animation: wm-in 0.6s 0.6s var(--ease-out-expo) both; 
     radial-gradient(ellipse 64% 90% at 32% 36%,#d7cdff88,transparent),
     linear-gradient(140deg,#fff 3%,#edf2f8 48%,#fbfdff 80%,#e2e6f4);
 }
-.optic-plate {position:absolute;opacity:0;border-radius:20px;box-shadow:0 0 0 1px #98efff91,0 0 0 7px #8a8ac912,0 22px 95px -22px #213fab66,0 2px 36px -6px #00d4ff42}
-[data-theme=light] .optic-plate{box-shadow:0 0 0 1px #fff,0 0 0 6px #ffffff75,0 28px 60px -14px #3743764a,0 2px 12px #3e3b7640}
+.optic-plate {position:absolute;opacity:0;border-radius:20px;box-shadow:0 0 0 1px rgb(168 85 247 / 0.65),0 0 0 7px rgb(109 40 217 / 0.14),0 22px 95px -22px rgb(88 28 135 / 0.58),0 2px 36px -6px rgb(168 85 247 / 0.35)}
+[data-theme=light] .optic-plate{box-shadow:0 0 0 1px rgb(124 58 237 / 0.48),0 0 0 6px rgb(139 92 246 / 0.14),0 28px 60px -14px rgb(91 33 182 / 0.28),0 2px 12px rgb(109 40 217 / 0.24)}
 .optic-rings:before,.optic-rings:after{content:"";position:absolute;border-radius:50%;inset:3%;background:conic-gradient(from -58deg,#fff,#a48eff,transparent 19%,#71e6ff 34%,transparent 54%,#b89cff 73%,#fff);mask:radial-gradient(closest-side,transparent 99.35%,black 99.5%);opacity:.88}
 .optic-rings:after{inset:-3%;opacity:.48;mask:radial-gradient(closest-side,transparent 99.65%,black 99.8%)}
 [data-theme=light] .optic-rings:before{background:conic-gradient(#6046c6,#fff,#357bcb,#ad78ff,#fff,#6046c6)}
-.optic-title{font-size:min(8.9vw,15vh);line-height:.94;letter-spacing:-.065em;text-shadow:0 2px 20px #0009}
+
+/* Soft-triangular dark neon purple outer liquid contours */
+@keyframes optic-tri-a {
+  0%, 100% { transform: rotate(-6deg) scale(1, 1); }
+  33% { transform: rotate(8deg) scale(1.03, 0.975); }
+  66% { transform: rotate(-10deg) scale(0.98, 1.025); }
+}
+@keyframes optic-tri-b {
+  0%, 100% { transform: rotate(12deg) scale(1.02, 0.985); }
+  50% { transform: rotate(-18deg) scale(0.975, 1.03); }
+}
+@keyframes optic-pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.38); opacity: 0.55; }
+}
+.optic-tri-svg {
+  transform-origin: center;
+  will-change: transform;
+  pointer-events: none;
+}
+.optic-tri-a {
+  filter: drop-shadow(0 0 14px rgb(139 92 246 / 0.55)) drop-shadow(0 0 32px rgb(88 28 135 / 0.65));
+  animation: optic-tri-a 12s ease-in-out infinite;
+}
+.optic-tri-b {
+  filter: drop-shadow(0 0 18px rgb(109 40 217 / 0.45));
+  opacity: 0.72;
+  animation: optic-tri-b 17s ease-in-out infinite;
+}
+[data-theme=light] .optic-tri-a {
+  filter: drop-shadow(0 0 10px rgb(124 58 237 / 0.35));
+}
+[data-theme=light] .optic-tri-b {
+  filter: drop-shadow(0 0 14px rgb(109 40 217 / 0.25));
+  opacity: 0.55;
+}
+
+/* Curated hero optical micro-tags inside the circular lens */
+.optic-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font: 500 10.5px/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+  background: rgb(9 11 20 / 0.72);
+  border: 1px solid rgb(34 211 238 / 0.42);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.7), 0 0 16px -4px rgb(34 211 238 / 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.optic-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #22d3ee;
+  box-shadow: 0 0 8px #22d3ee;
+  animation: optic-pulse-dot 2.8s ease-in-out infinite;
+}
+.optic-chip-stand { left: 15%; bottom: 20%; }
+.optic-chip-laptop { right: 14%; top: 27%; }
+[data-theme=light] .optic-chip {
+  color: #1e1b4b;
+  background: rgb(255 255 255 / 0.84);
+  border-color: rgb(99 102 241 / 0.36);
+  box-shadow: 0 8px 20px -8px rgb(30 27 75 / 0.25), 0 0 14px -4px rgb(99 102 241 / 0.24);
+}
+[data-theme=light] .optic-chip-dot {
+  background: #4f46e5;
+  box-shadow: 0 0 8px rgb(79 70 229 / 0.65);
+}
+
+/* Luminous optical pedestal & lower stage grounding */
+.optic-pedestal {
+  width: min(680px, 84vw);
+  height: 74px;
+  margin-left: calc(min(680px, 84vw) / -2);
+  margin-top: -18px;
+  background: radial-gradient(ellipse 50% 48% at 50% 24%, rgb(147 51 234 / 0.24), rgb(88 28 135 / 0.14) 46%, transparent 74%);
+  filter: blur(8px);
+}
+.optic-pedestal::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(168 85 247 / 0.48), rgb(124 58 237 / 0.42), transparent);
+}
+[data-theme=light] .optic-pedestal {
+  background: radial-gradient(ellipse 50% 48% at 50% 24%, rgb(124 58 237 / 0.16), rgb(99 102 241 / 0.08) 46%, transparent 74%);
+}
+[data-theme=light] .optic-pedestal::after {
+  background: linear-gradient(90deg, transparent, rgb(124 58 237 / 0.34), rgb(79 70 229 / 0.28), transparent);
+}
+.optic-floor-fade {
+  background: linear-gradient(180deg, transparent 0%, rgb(6 7 11 / 0.45) 56%, rgb(6 7 11 / 0.86) 100%);
+}
+[data-theme=light] .optic-floor-fade {
+  background: linear-gradient(180deg, transparent 0%, rgb(241 245 249 / 0.35) 58%, rgb(248 250 252 / 0.78) 100%);
+}
+.optic-title{font-size:min(8.9vw,15vh);line-height:.84;letter-spacing:-.065em;text-shadow:0 2px 20px #0009}
 [data-theme=light] .optic-title{text-shadow:0 1px 12px #ffffffca}
 .optic-title>span:nth-child(2){letter-spacing:-.072em}
 .optic-status{color:var(--fg-2)}
 .optic-chapter{left:clamp(20px,4vw,68px);width:28vw;top:34%;z-index:2}
+.optic-chapter::before{content:"";position:absolute;inset:-48px -40px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 24% 48%,rgb(124 58 237 / 0.22),rgb(76 29 149 / 0.1) 52%,transparent 78%);filter:blur(18px)}
+[data-theme=light] .optic-chapter::before{background:radial-gradient(ellipse 75% 70% at 24% 48%,rgb(139 92 246 / 0.14),transparent 76%)}
+.optic-chapter-bar{display:inline-block;width:28px;height:2px;border-radius:999px;background:linear-gradient(90deg,#c084fc,#7c3aed);box-shadow:0 0 12px rgb(168 85 247 / 0.75)}
+.optic-chapter-eyebrow{color:#c084fc;letter-spacing:.16em;text-transform:uppercase;font-weight:600;text-shadow:0 0 18px rgb(168 85 247 / 0.55)}
+[data-theme=light] .optic-chapter-eyebrow{color:#6d28d9;text-shadow:none}
+.optic-chapter-title{background:linear-gradient(135deg,#ffffff 16%,#e9d5ff 64%,#c084fc 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=light] .optic-chapter-title{background:linear-gradient(135deg,#180b2e 18%,#5b21b6 75%,#7c3aed 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.optic-chapter-pill{display:inline-block;padding:2px 8px;border-radius:999px;color:#f3e8ff;background:rgb(88 28 135 / 0.42);border:1px solid rgb(168 85 247 / 0.45);box-shadow:0 0 18px -4px rgb(168 85 247 / 0.5)}
+[data-theme=light] .optic-chapter-pill{color:#4c1d95;background:rgb(243 232 255 / 0.9);border-color:rgb(139 92 246 / 0.4);box-shadow:none}
 .optic-chapter h2{font-size:min(5.7vw,10vh);font-weight:730;letter-spacing:-.067em;line-height:.96;text-wrap:balance}
-.optic-chapter p:first-child{letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .optic-chapter p:last-child{color:var(--fg-2);max-width:32ch;line-height:1.55}
-.optic-target{border-color:#a1f6ffbd;box-shadow:0 0 0 1px #0003,inset 0 0 18px #72e5ff1f;--reticle:#8ef6ff}
-.optic-target span{color:white;background:#090c1ae8;border-color:#67e8f988;letter-spacing:-.02em}
-.optic-target i{filter:drop-shadow(0 0 3px #0087e4)}
-.optic-target:is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--reticle),inset 0 0 20px #72e5ff4f}
-[data-theme=light] .optic-target{--reticle:#edeaff;border-color:#e7e2ffce;box-shadow:0 0 0 1px #35238780,inset 0 0 20px #aaa1ff44}
-[data-theme=light] .optic-target span{background:#fafafff5;color:#372097;border-color:#827ad9}
+.optic-target{border-color:rgb(192 132 252 / 0.78);box-shadow:0 0 0 1px #0003,inset 0 0 18px rgb(168 85 247 / 0.18);--reticle:#c084fc}
+.optic-target span{color:#faf5ff;background:#120824eb;border-color:rgb(168 85 247 / 0.6);letter-spacing:-.02em}
+.optic-target i{filter:drop-shadow(0 0 4px rgb(168 85 247 / 0.85))}
+.optic-target:is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--reticle),inset 0 0 20px rgb(168 85 247 / 0.38)}
+[data-theme=light] .optic-target{--reticle:#6d28d9;border-color:rgb(139 92 246 / 0.72);box-shadow:0 0 0 1px rgb(91 33 182 / 0.45),inset 0 0 20px rgb(139 92 246 / 0.2)}
+[data-theme=light] .optic-target span{background:#faf5fff5;color:#4c1d95;border-color:#8b5cf6}
+.optic-found-title{color:#f3e8ff;text-shadow:0 0 28px rgb(139 92 246 / 0.35)}
+[data-theme=light] .optic-found-title{color:#2e1065;text-shadow:none}
 .optic-target:nth-of-type(2) span,.optic-target:nth-of-type(4) span{left:auto;right:0}
 .optic-story[data-reduced="1"] .optic-title{font-size:3.2vw;top:40%;left:2vw;bottom:auto}
 .optic-story[data-reduced="1"] .optic-title>span{overflow:visible}
@@ -201,8 +316,8 @@ html.logo-reveal .wm-ai { animation: wm-in 0.6s 0.6s var(--ease-out-expo) both; 
 @media(prefers-reduced-motion:reduce){.optic-story *,.brand *{animation:none!important;transition:none!important}}
 .optic-plate span{position:absolute;bottom:-30px;color:var(--fg-2);font:10px/1.4 var(--font-mono);letter-spacing:.095em}
 .optic-plate span:last-child{right:0}
-.optic-skip{position:absolute;right:clamp(16px,3vw,32px);top:calc(100% - 97px);font-size:14px;line-height:40px;color:var(--fg);border-bottom:1px solid var(--cyan-text);z-index:11}
-.optic-skip span{display:inline-block;margin-left:8px;color:var(--cyan-text);transition:transform .32s}
+.optic-skip{position:absolute;right:clamp(16px,3vw,32px);top:calc(100% - 97px);font-size:14px;line-height:40px;color:var(--fg);border-bottom:1px solid var(--reticle);z-index:11}
+.optic-skip span{display:inline-block;margin-left:8px;color:var(--reticle);transition:transform .32s}
 .optic-skip:hover span{transform:translateY(3px)}
 
 @media(max-width:1023px){.optic-skip{top:auto;bottom:85px}.optic-title{bottom:152px!important}}
@@ -210,7 +325,7 @@ html.logo-reveal .wm-ai { animation: wm-in 0.6s 0.6s var(--ease-out-expo) both; 
 @media(max-width:550px){.optic-title{font-size:9.7vw}.optic-plate span{font-size:9px}.optic-chapter{top:20%}}
 .match-terms{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:16px}
 .match-terms button{font-size:14px;font-weight:510;color:var(--fg-2);padding-block:7px;border-bottom:2px solid transparent}
-.match-terms button:is(:hover,[aria-pressed=true]){color:var(--cyan-text);border-color:currentColor}
+.match-terms button:is(:hover,[aria-pressed=true]){color:var(--reticle);border-color:currentColor}
 .match-sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,30px)}
 .match-sheet .match-line{display:flex;align-items:stretch;flex-direction:column;gap:14px;border:0;padding:0;position:relative}
 .match-sheet .match-art{width:100%;height:auto;aspect-ratio:1.18;border-radius:16px;box-shadow:0 0 0 1px var(--border-strong);background:#f6f1ea}

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { LegacyNotice } from "@/components/ui/legacy-notice";
+import { VaultWorkspace } from "@/components/vault/vault-workspace";
 
-export const metadata: Metadata = { title: "Vault" };
+export const metadata: Metadata = {
+  title: "Vault",
+  description: "Saved digital asset library, shopping bag, multi-select actions, and detail previews.",
+};
 
-export default function Vault() {
-  return <LegacyNotice title="Vault" summary="Your saved products and collections are kept by the current app, and anything you save here appears there too. The rebuilt Vault is next." href="/legacy?panel=saved" action="Open saved products" />;
+export default function VaultPage() {
+  return <VaultWorkspace />;
 }

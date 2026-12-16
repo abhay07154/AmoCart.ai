@@ -22,8 +22,18 @@ const LINE1 = "Look at anything.";
 const LINE2 = "Find it everywhere.";
 const IMG = "/assets/loft.jpg";
 
-const heroRadius = (w: number, h: number) => Math.min(h * (w < 960 && h > w ? .22 : .24), w * .355);
+const heroRadius = (w: number, h: number) => Math.min(h * (w < 960 && h > w ? 0.205 : 0.208), w * 0.33);
 const fullRadius = (w: number, h: number) => Math.hypot(w, h) / 2 * 1.05;
+
+function heroComposition(w: number, h: number, iw: number, ih: number) {
+  const rad = heroRadius(w, h);
+  const fx = iw * 0.535;
+  const fy = ih * 0.565;
+  const cover = Math.max(w / iw, h / ih);
+  const minDist = Math.min(fx, iw - fx, fy, ih - fy);
+  const safeZoom = (rad + 28) / Math.max(1, minDist * cover);
+  return { rad, fx, fy, zoom: Math.max(0.56, safeZoom) };
+}
 
 export function OpticsScene({ onSearch, onReady }: {
   onSearch: (term: string) => void;
@@ -40,13 +50,15 @@ export function OpticsScene({ onSearch, onReady }: {
   const hudZoom = useRef<HTMLSpanElement>(null);
   const hudFocus = useRef<HTMLSpanElement>(null);
   const frameEdge = useRef<HTMLDivElement>(null);
+  const pedestal = useRef<HTMLDivElement>(null);
+  const floorFade = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const theme = useTheme();
   const themeTarget = useRef(0);
   const [fallback, setFallback] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const S = useRef<LensState>({ frame: 0, rad: 260, zoom: 1, fx: 793, fy: 496, panX: 0, panY: 0, exposure: 1, scan: -1, reveal: 0, theme: 0 });
+  const S = useRef<LensState>({ frame: 0, rad: 245, zoom: 0.56, fx: 856, fy: 565, panX: 0, panY: 0, pullX: 0, pullY: 0, jelly: 0.2, exposure: 1, scan: -1, reveal: 0, theme: 0 });
   const R = useRef({ a0: 0, a1: 0, a2: 0, a3: 0, focus: 0 });
   const fallbackImg = useRef<HTMLImageElement>(null);
 
@@ -136,12 +148,23 @@ export function OpticsScene({ onSearch, onReady }: {
       });
       const ring=rings.current;
       if(ring){
-        const d=(st.rad+Math.min(35,w*.053))*2;
         const base = (heroRadius(w,h) + Math.min(35,w*.053)) * 2;
+        const fade = Math.max(0, 1 - st.frame * 4.5);
+        const gentleScale = 1 + Math.min(st.frame, 0.25) * 0.7;
         ring.style.width=ring.style.height=base+"px";
-        ring.style.transform=`translate3d(${view.cx-d/2}px,${view.cy-d/2}px,0) scale(${d/base})`;
-        ring.style.visibility=st.frame > .34 ? "hidden" : "visible";
-        ring.style.opacity=String(Math.max(0,1-st.frame*3));
+        ring.style.transform=`translate3d(${view.cx-(base*gentleScale)/2}px,${view.cy-(base*gentleScale)/2}px,0) scale(${gentleScale})`;
+        ring.style.visibility=fade <= 0.001 ? "hidden" : "visible";
+        ring.style.opacity=String(fade);
+      }
+      const ped = pedestal.current;
+      if (ped) {
+        const pedFade = Math.max(0, 1 - st.frame * 4.2);
+        ped.style.transform = `translate3d(${view.cx}px,${view.cy + st.rad + Math.min(26, h * 0.025)}px,0)`;
+        ped.style.opacity = String(pedFade);
+        ped.style.visibility = pedFade <= 0.001 ? "hidden" : "visible";
+      }
+      if (floorFade.current) {
+        floorFade.current.style.opacity = String(Math.max(0, 1 - st.frame * 3.8));
       }
       const zoom = st.zoom.toFixed(2) + "×";
       const focus = `${(st.fx/iw).toFixed(2)}, ${(st.fy/ih).toFixed(2)}`;
@@ -159,7 +182,7 @@ export function OpticsScene({ onSearch, onReady }: {
       const { a0, a1, a2, a3, focus } = R.current;
       // GSAP adds a private cache to animated objects. Compare only the visual properties.
       const signature = [state.frame, state.rad, state.zoom, state.fx, state.fy,
-        state.panX, state.panY, state.scan, state.theme, state.reveal, state.exposure,
+        state.panX, state.panY, state.pullX, state.pullY, state.jelly, state.scan, state.theme, state.reveal, state.exposure,
         a0, a1, a2, a3, focus, !!fallbackImg.current].join("|");
       const changed=signature!==lastLayout;
       if(!changed&&(state.frame===1||motion.matches||t-lastDraw<1000/30))return;
@@ -169,24 +192,94 @@ export function OpticsScene({ onSearch, onReady }: {
     const onPointer=(e:PointerEvent)=>{
       if(!visible||motion.matches||e.pointerType==="touch"||S.current.frame>.01)return;
       const {w,h}=currentSize;
-      gsap.to(S.current,{panX:(e.clientX/w-.5)*-22,panY:(e.clientY/h-.5)*-16,duration:.7,ease:"power3.out",overwrite:"auto"});
+      const view = framing(w, h, img.naturalWidth || 1600, img.naturalHeight || 1000, 0);
+      const rad = Math.max(120, S.current.rad);
+      const dx = (e.clientX - view.cx) / (rad * 1.65);
+      const dy = (e.clientY - view.cy) / (rad * 1.65);
+      const dist = Math.hypot(dx, dy);
+      const prox = Math.max(0, 1 - dist * 0.58);
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      gsap.to(S.current, {
+        panX: (e.clientX / w - 0.5) * -22,
+        panY: (e.clientY / h - 0.5) * -16,
+        pullX: clamp(dx) * prox,
+        pullY: clamp(dy) * prox,
+        jelly: 0.2 + prox * 0.68,
+        duration: 0.85,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    };
+    const onPointerLeave = () => {
+      if (motion.matches || S.current.frame > 0.01) return;
+      gsap.to(S.current, {
+        panX: 0,
+        panY: 0,
+        pullX: 0,
+        pullY: 0,
+        jelly: 0.2,
+        duration: 1.15,
+        ease: "elastic.out(1, 0.58)",
+        overwrite: "auto",
+      });
     };
     const start = () => {
       if (disposed) return;
       const { w, h } = currentSize=size();
-      Object.assign(S.current, { rad: heroRadius(w, h), fx: img.naturalWidth / 2, fy: img.naturalHeight * .5, theme: themeTarget.current });
+      const hero = heroComposition(w, h, img.naturalWidth, img.naturalHeight);
+      Object.assign(S.current, { rad: hero.rad, zoom: hero.zoom, fx: hero.fx, fy: hero.fy, pullX: 0, pullY: 0, jelly: 0.2, theme: themeTarget.current });
       renderer = createLensRenderer(cv, img, () => S.current);
       if (!renderer) setFallback(true);
       const mm = gsap.matchMedia();
       mm.add({ calm: "(prefers-reduced-motion: reduce)", full: "(prefers-reduced-motion: no-preference)" }, (ctx) => {
         const { calm } = ctx.conditions as { calm: boolean };
-        Object.assign(S.current,{frame:calm?1:0,rad:calm?fullRadius(currentSize.w,currentSize.h):heroRadius(currentSize.w,currentSize.h),zoom:1,fx:img.naturalWidth/2,fy:img.naturalHeight/2,scan:-1,reveal:calm ? .4 : 0,exposure:1});
+        const comp = heroComposition(currentSize.w, currentSize.h, img.naturalWidth, img.naturalHeight);
+        Object.assign(S.current, {
+          frame: calm ? 1 : 0,
+          rad: calm ? fullRadius(currentSize.w, currentSize.h) : comp.rad,
+          zoom: calm ? 1 : comp.zoom,
+          fx: calm ? img.naturalWidth / 2 : comp.fx,
+          fy: calm ? img.naturalHeight / 2 : comp.fy,
+          pullX: 0,
+          pullY: 0,
+          jelly: calm ? 0 : 0.2,
+          scan: -1,
+          reveal: calm ? 0.4 : 0,
+          exposure: 1,
+        });
         const a=calm?1:0;
         Object.assign(R.current,{a0:a,a1:a,a2:a,a3:a,focus:0});
         if(calm)return;
         const hx = RETICLES[0].x * img.naturalWidth, hy = RETICLES[0].y * img.naturalHeight;
         const ch = chapters.current;
-        gsap.set(ch, { opacity: 0, y: 48 });
+        gsap.set(ch, { opacity: 0, y: 0 });
+        ch.forEach((el) => {
+          if (!el) return;
+          gsap.set(el.querySelector("[data-ch-bar]"), { scaleX: 0, transformOrigin: "left center" });
+          gsap.set(el.querySelector("[data-ch-eyebrow]"), { opacity: 0, y: 12 });
+          gsap.set(el.querySelector("[data-ch-title]"), { opacity: 0, y: 24, scale: 0.985 });
+          gsap.set(el.querySelector("[data-ch-copy]"), { opacity: 0, y: 16 });
+        });
+        const enterChapter = (tlRef: gsap.core.Timeline, el: HTMLDivElement | null, at: number) => {
+          if (!el) return;
+          tlRef
+            .set(el, { opacity: 1 }, at)
+            .to(el.querySelector("[data-ch-bar]"), { scaleX: 1, duration: 0.75, ease: "sine.out" }, at)
+            .to(el.querySelector("[data-ch-eyebrow]"), { opacity: 1, y: 0, duration: 0.75, ease: "sine.out" }, at + 0.05)
+            .to(el.querySelector("[data-ch-title]"), { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power2.out" }, at + 0.08)
+            .to(el.querySelector("[data-ch-copy]"), { opacity: 1, y: 0, duration: 0.85, ease: "sine.out" }, at + 0.18);
+        };
+        const leaveChapter = (tlRef: gsap.core.Timeline, el: HTMLDivElement | null, at: number) => {
+          if (!el) return;
+          tlRef
+            .to(
+              [el.querySelector("[data-ch-eyebrow]"), el.querySelector("[data-ch-title]"), el.querySelector("[data-ch-copy]")],
+              { opacity: 0, y: -18, duration: 0.75, stagger: 0.04, ease: "sine.inOut" },
+              at
+            )
+            .to(el.querySelector("[data-ch-bar]"), { scaleX: 0, duration: 0.6, ease: "sine.inOut" }, at)
+            .set(el, { opacity: 0 }, at + 0.85);
+        };
         gsap.set(scrim.current, { opacity: 0 });
         // CSS holds the stage in place. GSAP only tracks progress and never reparents React nodes.
         const tl = gsap.timeline({
@@ -200,23 +293,40 @@ export function OpticsScene({ onSearch, onReady }: {
           },
         });
         tl.to(head.current, { yPercent: -26, opacity: 0, duration: 1.3, ease: "power2.in" }, 0)
-          .to(S.current, { frame:1, rad: () => fullRadius(size().w, size().h), duration: 2.55, ease: "power2.inOut" }, 0.15)
+          .to(S.current, {
+            zoom: 1,
+            fx: img.naturalWidth / 2,
+            fy: img.naturalHeight / 2,
+            panX: 0,
+            panY: 0,
+            pullX: 0,
+            pullY: 0,
+            jelly: 0,
+            duration: 1.05,
+            ease: "power2.out",
+          }, 0.1)
+          .to(S.current, {
+            frame: 1,
+            rad: () => fullRadius(size().w, size().h),
+            duration: 2.55,
+            ease: "power2.inOut",
+          }, 0.15)
           .to(S.current, { reveal: 1, duration: 1.4 }, 1.6)
-          .to(scrim.current, { opacity: .2, duration: .8 }, 8.1)
-          .to(ch[0] ?? null, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 2.2)
-          .to(R.current, { a0: 1, duration: 0.5 }, 2.5).to(R.current, { a1: 1, duration: 0.5 }, 2.75)
-          .to(R.current, { a2: 1, duration: 0.5 }, 3.0).to(R.current, { a3: 1, duration: 0.5 }, 3.25)
-          .to(ch[0] ?? null, { opacity: 0, y: -40, duration: 0.6, ease: "power2.in" }, 4.3)
-          .to(R.current, { a1: 0, a2: 0, a3: 0, duration: 0.6 }, 4.3)
+          .to(scrim.current, { opacity: .2, duration: .8 }, 8.1);
+        enterChapter(tl, ch[0] ?? null, 2.2);
+        tl.to(R.current, { a0: 1, duration: 0.5 }, 2.5).to(R.current, { a1: 1, duration: 0.5 }, 2.75)
+          .to(R.current, { a2: 1, duration: 0.5 }, 3.0).to(R.current, { a3: 1, duration: 0.5 }, 3.25);
+        leaveChapter(tl, ch[0] ?? null, 4.3);
+        tl.to(R.current, { a1: 0, a2: 0, a3: 0, duration: 0.6 }, 4.3)
           .to(S.current, { zoom: 2.5, fx: hx, fy: hy, duration: 1.9, ease: "power2.inOut" }, 4.2)
           .to(R.current, { focus: 1, duration: 0.4 }, 5.2)
-          .set(S.current, { scan: 0 }, 5.0).to(S.current, { scan: 1, duration: 1.7 }, 5.0).set(S.current, { scan: -1 }, 6.7)
-          .to(ch[1] ?? null, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 5.1)
-          .to(ch[1] ?? null, { opacity: 0, y: -40, duration: 0.6, ease: "power2.in" }, 7.5)
-          .to(R.current, { a0: 0, focus: 0, duration: 0.6 }, 7.5)
-          .to(S.current, { zoom: 1, fx: img.naturalWidth / 2, fy: img.naturalHeight / 2, exposure: .72, duration: 1.55, ease: "power2.inOut" }, 7.6)
-          .to(ch[2] ?? null, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 8.6)
-          .to({}, { duration: 1.4 }, 9.3);
+          .set(S.current, { scan: 0 }, 5.0).to(S.current, { scan: 1, duration: 1.7 }, 5.0).set(S.current, { scan: -1 }, 6.7);
+        enterChapter(tl, ch[1] ?? null, 5.1);
+        leaveChapter(tl, ch[1] ?? null, 7.5);
+        tl.to(R.current, { a0: 0, focus: 0, duration: 0.6 }, 7.5)
+          .to(S.current, { zoom: 1, fx: img.naturalWidth / 2, fy: img.naturalHeight / 2, exposure: .72, duration: 1.55, ease: "power2.inOut" }, 7.6);
+        enterChapter(tl, ch[2] ?? null, 8.6);
+        tl.to({}, { duration: 1.4 }, 9.3);
         return () => { tl.scrollTrigger?.kill(); tl.kill(); };
       });
       if(visible&&!raf)raf=requestAnimationFrame(loop);
@@ -238,7 +348,10 @@ export function OpticsScene({ onSearch, onReady }: {
     io.observe(rt);
     const onResize=()=>{
       currentSize=size();lastLayout="";
-      if(S.current.frame===0)S.current.rad=heroRadius(currentSize.w,currentSize.h);
+      if(S.current.frame===0 && img.naturalWidth){
+        const comp = heroComposition(currentSize.w, currentSize.h, img.naturalWidth, img.naturalHeight);
+        Object.assign(S.current, { rad: comp.rad, zoom: comp.zoom, fx: comp.fx, fy: comp.fy });
+      }
       if(S.current.frame===1)S.current.rad=fullRadius(currentSize.w,currentSize.h);
       renderer?.resize();
     };
@@ -250,6 +363,7 @@ export function OpticsScene({ onSearch, onReady }: {
     const camera=S.current;
     addEventListener("resize", onResize);
     addEventListener("pointermove", onPointer, { passive: true });
+    pn.addEventListener("pointerleave", onPointerLeave, { passive: true });
     return () => {
       disposed = true;
       bounds.disconnect();
@@ -258,6 +372,7 @@ export function OpticsScene({ onSearch, onReady }: {
       cv.removeEventListener("webglcontextlost", lost);
       removeEventListener("resize", onResize);
       removeEventListener("pointermove", onPointer);
+      pn.removeEventListener("pointerleave", onPointerLeave);
       cancelAnimationFrame(pending);
       cancelAnimationFrame(raf);
       gsap.killTweensOf(camera);
@@ -281,12 +396,56 @@ export function OpticsScene({ onSearch, onReady }: {
         <div ref={scrim} aria-hidden className="pointer-events-none absolute inset-0 bg-background/35 opacity-0" />
 
         <div ref={rings} aria-hidden className="optic-rings pointer-events-none absolute top-0 left-0">
-          <span className="absolute left-1/2 top-1/2 h-px w-[240%] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-transparent via-[var(--reticle)] to-transparent opacity-60 blur-[0.5px] [mask-image:linear-gradient(90deg,transparent,#000_30%,#000_70%,transparent)]" />
-          <svg viewBox="0 0 100 100" className="absolute inset-0 size-full [animation:spin_90s_linear_infinite]">
-            <circle cx="50" cy="50" r="49.4" fill="none" stroke="var(--fg-3)" strokeWidth=".12" strokeDasharray=".4 1.2" opacity=".7" />
-            <circle cx="50" cy="50" r="46.5" fill="none" stroke="var(--cyan-text)" strokeWidth=".18" strokeDasharray="10 34 3 22" opacity=".55" />
+          {/* Soft-triangular dark neon purple outer liquid contours */}
+          <svg viewBox="0 0 240 240" className="optic-tri-svg optic-tri-a absolute -inset-[14%] size-[128%] overflow-visible">
+            <defs>
+              <linearGradient id="amoTriGradA" x1="10%" y1="0%" x2="90%" y2="100%">
+                <stop offset="0%" stopColor="#a855f7" stopOpacity="0.88" />
+                <stop offset="50%" stopColor="#6d28d9" stopOpacity="0.62" />
+                <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.85" />
+              </linearGradient>
+              <linearGradient id="amoTriGradB" x1="90%" y1="10%" x2="10%" y2="90%">
+                <stop offset="0%" stopColor="#c084fc" stopOpacity="0.58" />
+                <stop offset="55%" stopColor="#4c1d95" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.65" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M120 12 C164 12 214 82 222 146 C230 206 176 226 120 226 C64 226 10 206 18 146 C26 82 76 12 120 12 Z"
+              fill="none"
+              stroke="url(#amoTriGradA)"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
           </svg>
+          <svg viewBox="0 0 240 240" className="optic-tri-svg optic-tri-b absolute -inset-[19%] size-[138%] overflow-visible">
+            <path
+              d="M120 12 C164 12 214 82 222 146 C230 206 176 226 120 226 C64 226 10 206 18 146 C26 82 76 12 120 12 Z"
+              fill="none"
+              stroke="url(#amoTriGradB)"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="absolute left-1/2 top-1/2 h-px w-[240%] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-transparent via-[#a855f7] to-transparent opacity-40 blur-[0.5px] [mask-image:linear-gradient(90deg,transparent,#000_28%,#000_72%,transparent)]" />
+          <svg viewBox="0 0 100 100" className="absolute inset-0 size-full [animation:spin_90s_linear_infinite]">
+            <circle cx="50" cy="50" r="49.4" fill="none" stroke="var(--fg-3)" strokeWidth=".12" strokeDasharray=".4 1.2" opacity=".6" />
+            <circle cx="50" cy="50" r="46.5" fill="none" stroke="#a855f7" strokeWidth=".2" strokeDasharray="10 34 3 22" opacity=".55" />
+          </svg>
+          {/* Intentional curated optical focus chips inside the hero lens */}
+          <span className="optic-chip optic-chip-stand max-[480px]:hidden">
+            <i className="optic-chip-dot" />
+            <span>Laptop stand</span>
+          </span>
+          <span className="optic-chip optic-chip-laptop max-[480px]:hidden">
+            <i className="optic-chip-dot" />
+            <span>Studio laptop</span>
+          </span>
         </div>
+
+        {/* Luminous optical horizon pedestal grounding the circular lens above the headline */}
+        <div ref={pedestal} aria-hidden className="optic-pedestal pointer-events-none absolute left-0 top-0" />
+        <div ref={floorFade} aria-hidden className="optic-floor-fade pointer-events-none absolute inset-x-0 bottom-0 h-[42vh]" />
 
         {RETICLES.map((r, i) => (
           <button key={r.id} ref={(el) => { reticleEls.current[i] = el; }} type="button" aria-label={`Search the catalogue for ${r.label}`} onClick={() => onSearch(r.term)}
@@ -302,28 +461,37 @@ export function OpticsScene({ onSearch, onReady }: {
           <p className="text-right leading-relaxed max-sm:hidden">zoom <span ref={hudZoom} className="text-fg-2">1.00×</span><br />focus <span ref={hudFocus} className="text-fg-2">0.50, 0.50</span></p>
         </div>
 
-        <h1 ref={head} className="optic-title pointer-events-none absolute bottom-[clamp(28px,7vh,84px)] left-[clamp(16px,3vw,32px)] right-[clamp(16px,3vw,32px)] max-lg:bottom-[calc(104px_+_env(safe-area-inset-bottom))] text-[clamp(33px,9.4vw,168px)] leading-[0.9] tracking-[-0.055em] text-fg" aria-label={`${LINE1} ${LINE2}`}>
-          {[{ t: LINE1, w: 800 }, { t: LINE2, w: 265 }].map((line) => (
-            <span key={line.t} className="block overflow-hidden pb-[0.06em]" aria-hidden>
+        <h1 ref={head} className="optic-title pointer-events-none absolute bottom-[clamp(28px,7vh,84px)] left-[clamp(16px,3vw,32px)] right-[clamp(16px,3vw,32px)] max-lg:bottom-[calc(104px_+_env(safe-area-inset-bottom))] text-[clamp(33px,9.4vw,168px)] leading-[0.84] tracking-[-0.055em] text-fg" aria-label={`${LINE1} ${LINE2}`}>
+          {[{ t: LINE1, w: 800 }, { t: LINE2, w: 265 }].map((line, idx) => (
+            <span key={line.t} className={`block overflow-hidden pb-[0.02em] ${idx === 1 ? "-mt-[0.04em]" : ""}`} aria-hidden>
               {[...line.t].map((c, i) => <span key={i} data-c data-w={line.w} className="inline-block whitespace-pre" style={{ fontVariationSettings: `"wght" ${line.w}` }}>{c}</span>)}
             </span>
           ))}
         </h1>
         <a className="optic-skip" href="#found">Explore matches <span aria-hidden>↓</span></a>
         <div ref={(el) => { chapters.current[0] = el; }} className={chapterClass} aria-hidden={reduced}>
-          <p className="mb-3 font-mono text-xs text-[var(--reticle)]">01 / Select</p>
-          <h2 className="text-[clamp(34px,7.2vw,120px)] font-extrabold leading-[0.92] tracking-[-0.05em]">Point at one thing.</h2>
-          <p className="mt-4 max-w-[44ch] text-fg">Choose a highlighted object to search the catalogue.</p>
+          <div className="mb-3 flex items-center gap-3">
+            <span data-ch-bar className="optic-chapter-bar" />
+            <p data-ch-eyebrow className="optic-chapter-eyebrow font-mono text-xs">01 / Select</p>
+          </div>
+          <h2 data-ch-title className="optic-chapter-title text-[clamp(34px,7.2vw,120px)] font-extrabold leading-[0.92] tracking-[-0.05em] will-change-transform">Point at one thing.</h2>
+          <p data-ch-copy className="mt-4 max-w-[44ch] text-fg-2">Choose a highlighted object to search the catalogue.</p>
         </div>
         <div ref={(el) => { chapters.current[1] = el; }} className={chapterClass} aria-hidden={reduced}>
-          <p className="mb-3 font-mono text-xs text-[var(--reticle)]">02 / Identify</p>
-          <h2 className="text-[clamp(34px,7.2vw,120px)] font-extrabold leading-[0.92] tracking-[-0.05em]">Know what it is.</h2>
-          <p className="mt-4 font-mono text-sm text-fg-2">Sample label · <span className="text-fg">headphones / over-ear / matte black</span></p>
+          <div className="mb-3 flex items-center gap-3">
+            <span data-ch-bar className="optic-chapter-bar" />
+            <p data-ch-eyebrow className="optic-chapter-eyebrow font-mono text-xs">02 / Identify</p>
+          </div>
+          <h2 data-ch-title className="optic-chapter-title text-[clamp(34px,7.2vw,120px)] font-extrabold leading-[0.92] tracking-[-0.05em] will-change-transform">Know what it is.</h2>
+          <p data-ch-copy className="mt-4 font-mono text-sm text-fg-2">Sample label · <span className="optic-chapter-pill">headphones / over-ear / matte black</span></p>
         </div>
         <div ref={(el) => { chapters.current[2] = el; }} className={chapterClass} aria-hidden={reduced}>
-          <p className="mb-3 font-mono text-xs text-[var(--reticle)]">03 / Find</p>
-          <h2 className="text-[clamp(34px,7.2vw,120px)] font-extrabold leading-[0.92] tracking-[-0.05em]">Then find it.</h2>
-          <p className="mt-4 max-w-[46ch] text-fg-2">Compare catalogue matches and check the source of each price.</p>
+          <div className="mb-3 flex items-center gap-3">
+            <span data-ch-bar className="optic-chapter-bar" />
+            <p data-ch-eyebrow className="optic-chapter-eyebrow font-mono text-xs">03 / Find</p>
+          </div>
+          <h2 data-ch-title className="optic-chapter-title text-[clamp(34px,7.2vw,120px)] font-extrabold leading-[0.92] tracking-[-0.05em] will-change-transform">Then find it.</h2>
+          <p data-ch-copy className="mt-4 max-w-[46ch] text-fg-2">Compare catalogue matches and check the source of each price.</p>
         </div>
       </div>
     </section>

@@ -8,7 +8,6 @@ import { fetchDiscover, type DiscoverItem } from "@/lib/api";
 import { formatPaise, spriteStyle } from "@/lib/format";
 import { PriceBadge } from "@/components/discover/price-badge";
 import { useSaved } from "@/components/discover/use-saved";
-import SplitText from "@/components/vendor/split-text";
 
 import { cn } from "@/lib/cn";
 import { RETICLES } from "./optics-scene";
@@ -53,8 +52,27 @@ export function FoundSection({ query, onQuery }: { query: string; onQuery: (q: s
 
   return (
     <section id="found" aria-labelledby="found-h" className="relative mx-auto max-w-[1360px] px-[clamp(16px,3vw,32px)] pb-28 pt-[clamp(72px,12vh,160px)]">
-      <p className="mb-4 font-mono text-xs text-[var(--reticle)]">{term ? "Search" : "From the sample scene"}</p>
-      <div id="found-h" role="heading" aria-level={2}><SplitText key={term ? "matches" : "scene"} text={term ? "Your matches." : "Found in frame."} tag="span" splitType="chars" effect="rise" trigger="view" className="block text-[clamp(38px,7.4vw,108px)] font-extrabold leading-[0.9] tracking-[-0.06em]" /></div>
+      <motion.div
+        initial={{ opacity: 0, x: -16 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, margin: "-8% 0px" }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="mb-4 flex items-center gap-3"
+      >
+        <span className="optic-chapter-bar" aria-hidden />
+        <p className="optic-chapter-eyebrow font-mono text-xs">{term ? "Search" : "From the sample scene"}</p>
+      </motion.div>
+      <motion.h2
+        id="found-h"
+        key={term ? "matches" : "scene"}
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-6% 0px" }}
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        className="optic-found-title block text-[clamp(38px,7.4vw,108px)] font-extrabold leading-[0.9] tracking-[-0.06em]"
+      >
+        {term ? "Your matches." : "Found in frame."}
+      </motion.h2>
       <label className="relative mt-6 block max-w-[560px]"><span className="sr-only">Search the catalogue</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-[18px] -translate-y-1/2 text-fg-3" aria-hidden />
         <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} maxLength={120} placeholder="Search the catalogue: “lamp under 2000”"

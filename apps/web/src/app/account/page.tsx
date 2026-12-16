@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { LegacyNotice } from "@/components/ui/legacy-notice";
+import { AccountWorkspace } from "@/components/account/account-workspace";
 
-export const metadata: Metadata = { title: "Account" };
+export const metadata: Metadata = {
+  title: "Account",
+  description: "Manage isolated local accounts, theme preferences, and active provider status.",
+};
 
-export default function Account() {
-  return <LegacyNotice title="Account" summary="Manage your sign-in and shopping preferences in the existing workspace." href="/lens?panel=account" action="Open account settings" />;
+export default function AccountPage() {
+  return <AccountWorkspace />;
 }
