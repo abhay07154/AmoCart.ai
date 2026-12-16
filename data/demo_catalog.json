@@ -1,0 +1,48 @@
+{
+  "source": {
+    "name": "AmoCart Synthetic Demo Catalog",
+    "url": "https://github.com/Mafiyak7/AmoCart.ai",
+    "license": "MIT (synthetic sample data)"
+  },
+  "metrics": {
+    "unique_products": 6
+  },
+  "products": [
+    {
+      "id": "DEMO-USB-001",
+      "name": "Braided USB-C Charging Cable (1.5m)",
+      "category": "Electronics|Accessories|Cables",
+      "recorded_sale_price_paise": 39900
+    },
+    {
+      "id": "DEMO-AUD-002",
+      "name": "Over-Ear Wireless Studio Headphones",
+      "category": "Electronics|Audio|Headphones",
+      "recorded_sale_price_paise": 249900
+    },
+    {
+      "id": "DEMO-LMP-003",
+      "name": "Minimalist LED Desk Lamp",
+      "category": "Home|Lighting|Desk Lamps",
+      "recorded_sale_price_paise": 129900
+    },
+    {
+      "id": "DEMO-BTL-004",
+      "name": "Insulated Stainless Steel Water Bottle (750ml)",
+      "category": "Home|Kitchen|Drinkware",
+      "recorded_sale_price_paise": 69900
+    },
+    {
+      "id": "DEMO-STD-005",
+      "name": "Aluminum Foldable Laptop Stand",
+      "category": "Computers|Accessories|Stands",
+      "recorded_sale_price_paise": 149900
+    },
+    {
+      "id": "DEMO-MSE-006",
+      "name": "Ergonomic Wireless Optical Mouse",
+      "category": "Computers|Accessories|Mice",
+      "recorded_sale_price_paise": 89900
+    }
+  ]
+}

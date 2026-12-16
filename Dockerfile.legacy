@@ -1,0 +1,14 @@
+# Existing Flask app, unchanged behaviour. docker build -f Dockerfile.legacy .
+FROM python:3.14-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN useradd --create-home --uid 10001 app
+WORKDIR /app
+COPY requirements-deploy.txt .
+RUN pip install --no-cache-dir -r requirements-deploy.txt
+COPY *.py ./
+COPY templates templates
+COPY static static
+COPY data data
+USER app
+EXPOSE 5312
+CMD ["waitress-serve", "--listen=0.0.0.0:5312", "--max-request-body-size=200000", "--threads=3", "--call", "catalog_app:create_app"]

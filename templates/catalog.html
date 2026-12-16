@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/ribbon.svg">
+  <title>AmoCart · Shop the scene</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='catalog.css') }}">
+  <script defer src="/static/workspace.js"></script>
+<script src="/static/studio.js" defer></script>
+  <script src="{{ url_for('static', filename='catalog.js') }}" defer></script>
+  <link rel="stylesheet" href="/static/edits.css">
+  <script src="/static/mix.js" defer></script>
+  <script src="/static/moments.js" defer></script>
+  <link rel="stylesheet" href="/static/daylight.css">
+  <script type="module" src="/static/vision.js"></script>
+<link rel="stylesheet" href="/static/shell-legacy.css">
+{% if embedded %}
+<script src="/static/theme.js"></script>
+<script defer src="/static/workspace-frame.js"></script>
+<link rel="stylesheet" href="/static/workspace-frame.css">
+{% endif %}
+</head>
+{% set demo = 'Synthetic' in catalog.source.name %}
+{% macro icon(path) %}<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{path}}"/></svg>{% endmacro %}
+<body{% if embedded %} class="amo-embedded" data-workspace="studio"{% endif %} data-catalog="{{ catalog.source.name }}" data-price-label="{{ 'Demo price' if demo else 'Historical price' }}">
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+
+  {% include 'shell_legacy.html' %}
+<div class="wrap scene-tools"><strong>SCENE STUDIO</strong><button id="home" >Reset scene</button>
+        <button id="saved" aria-haspopup="dialog">Mixes<span id="saved-count"></span></button>
+      <input id="video-file" hidden type="file" accept="video/*">
+        <button id="open-video-btn" class="btn">{{icon("M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5")}}Open video</button>
+        <button id="view-cart" class="btn primary" aria-haspopup="dialog">{{icon("M4 7h16l1 14H3L4 7Zm5 2V5a3 3 0 1 1 6 0v4")}}Scene bag <span id="quantity">0</span></button>
+      </div>
+
+  <main id="main-content" class="wrap workspace">
+
+
+    <div class="layout">
+      <section class="editor-column" aria-labelledby="video-heading">
+        <h2 id="video-heading" class="sr-only">Video workspace</h2>
+
+        <div class="video-stage" id="video-stage" data-state="empty">
+          <video id="clip" playsinline preload="metadata" hidden></video>
+
+          <div id="video-empty">
+            <div id="photo">
+              <img src="/static/loft.jpg" alt="A sunlit desk with headphones, a lamp, a laptop stand and a mouse">
+              {% for name,x,y in [('Headphones',22,77),('Desk lamp',86,46),('Mouse',86,80),('Laptop stand',49,70)] %}
+              <button class="spot" style="left:{{x}}%;top:{{y}}%" aria-label="Find {{name}}" data-term="{{name}}"><span></span></button>
+              {% endfor %}
+            </div>
+            <span class="sample">{{icon("M3 3h18v18H3zM3 16l6-6 5 5 2-2 5 5M15 7h1v1h-1z")}}Sunset loft · Demo</span>
+          </div>
+          <div class="stage-overlay stage-error" id="video-error" hidden>
+            <div class="stage-icon stage-icon-error" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <line x1="12" y1="8" x2="12" y2="12.5"></line>
+                <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </div>
+            <p class="stage-title">Could not play this video</p>
+            <p class="stage-copy">Try an MP4, WebM, or MOV clip supported by your browser.</p>
+            <button type="button" class="btn btn-secondary stage-open-trigger">Choose another video</button>
+          </div>
+        </div>
+
+        <div id="tour">
+          <button id="tour-play" aria-label="Play scene tour">{{icon("M7 4v16l13-8Z")}}</button>
+          <strong id="tour-title">Golden hour</strong>
+          <div id="ticks" aria-hidden="true"></div>
+          <button id="prev" aria-label="Previous view">{{icon("M15 5l-7 7 7 7")}}</button>
+          <button id="next" aria-label="Next view">{{icon("M9 5l7 7-7 7")}}</button>
+          <button id="wide" aria-label="Cinema mode" aria-pressed="false">{{icon("M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6")}}</button>
+        </div>
+        <div id="strip" aria-label="Scene views" role="group">
+          {% for label,x,y in [('Full scene',50,50),('Headphones',8,100),('Laptop stand',55,87),('Desk lamp',100,47),('Mouse',98,100)] %}
+          <button aria-label="{{label}}" data-view="{{[0,1,4,2,3][loop.index0]}}" style="background-position:{{x}}% {{y}}%"></button>
+          {% endfor %}
+        </div>
+        <div class="timeline-card" hidden>
+          <div class="timeline-controls">
+            <div class="transport-group">
+              <button id="play-toggle" type="button" class="icon-btn" aria-label="Play video" disabled>
+                <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6,4 20,12 6,20"></polygon>
+                </svg>
+                <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                  <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
+                  <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
+                </svg>
+              </button>
+              <button id="step-back" type="button" class="icon-btn" aria-label="Skip back 5 seconds" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="5" y="5" width="2.5" height="14" rx="0.8"></rect>
+                  <polygon points="19,5 9.5,12 19,19"></polygon>
+                </svg>
+              </button>
+              <button id="step-forward" type="button" class="icon-btn" aria-label="Skip forward 5 seconds" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="5,5 14.5,12 5,19"></polygon>
+                  <rect x="16.5" y="5" width="2.5" height="14" rx="0.8"></rect>
+                </svg>
+              </button>
+              <span id="time-readout" class="time-readout" aria-live="off">00:00 / 00:00</span>
+            </div>
+
+            <div class="timeline-actions">
+              <button id="mark-scene" type="button" class="btn btn-secondary" disabled>Save timestamp</button>
+              
+              <button id="analyze-frame" type="button" class="btn btn-secondary" data-endpoint="{{ url_for('scene_query') }}" disabled>Find visually</button>
+
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <label for="timeline-scrubber" class="sr-only">Seek video timeline</label>
+            <input id="timeline-scrubber" class="scrubber" type="range" min="0" max="100" step="0.1" value="0" disabled>
+          </div>
+
+          <div class="timeline-footer">
+            <div id="saved-scenes" class="saved-scenes" aria-label="Saved scene timestamps"></div>
+            <div class="status-meta">
+              <p id="video-status" class="status-text" role="status">Your video stays on this device.</p>
+              <p id="scene-status" class="status-text" role="status">No scene selected.</p>
+              
+              <p id="analysis-status" class="status-text" role="status">Preview and compare on this device.</p>
+
+            </div>
+          </div>
+        </div>
+          <div id="moments" role="group" aria-label="Video highlights" hidden></div>
+          <button id="back-sample" hidden>← Back to sample</button>
+          <p class="hint">{{icon("M12 3v4m0 10v4M3 12h4m10 0h4M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2")}}<span id="hint">Select a tag to find a product, or open your own video.</span></p>
+      </section>
+
+      <aside class="side-panel" aria-label="Catalog matches">
+        <section class="panel-section matches-section" aria-labelledby="catalog-heading">
+          <div class="section-header">
+            <h1 id="catalog-heading">Shop the scene</h1>
+            <span class="catalog-count">{{ "{:,}".format(catalog.metrics.unique_products) }} items</span>
+          </div>
+          <div class="modes">
+            <button id="products-tab" aria-pressed="true">Products</button>
+            <button id="mix-tab" aria-pressed="false">Budget mix</button>
+          </div>
+          <div id="products-pane">
+          <form id="search" data-endpoint="{{ url_for('search') }}">
+            <label for="query" class="sr-only">Search products</label>
+            {{icon("M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5")}}
+            <input id="query" name="q" maxlength="120" autocomplete="off" placeholder="Search products…" type="search">
+            <button id="search-submit" aria-label="Search">{{icon("M5 12h14m-6-6 6 6-6 6")}}</button>
+          </form>
+          <div id="filters" {% if not demo %}hidden{% endif %}>
+            <button id="featured" aria-pressed="true">In scene <span>4</span></button>
+            <button id="all" aria-pressed="false">Studio catalog</button>
+          </div>
+          <p id="results-status" class="results-status" role="status" aria-live="polite"></p>
+          <div id="results-empty" class="empty-box" hidden>
+            <p class="empty-title">No Studio matches</p><a data-route href="/lens">Search retailer listings ↗</a>
+            <p class="empty-copy">Try a shorter keyword such as <strong>USB cable</strong>, <strong>headphones</strong>, or clear the search.</p>
+            <button id="suggestion" class="btn primary" hidden></button>
+            <button id="clear-search" type="button" class="btn btn-secondary btn-sm">Show all products</button>
+          </div>
+          <div id="results-error" class="empty-box error-box" hidden>
+            <p class="empty-title">Catalog search unavailable</p>
+            <p class="empty-copy">The local catalog request failed. Check the server and try again.</p>
+            <button id="retry-search" type="button" class="btn btn-secondary btn-sm">Try again</button>
+          </div>
+          <ul id="results" class="product-list"></ul>
+          <button id="build" class="btn primary action" disabled>Build a mix {{icon("M4 12h16m-6-6 6 6-6 6")}}</button>
+          </div>
+          <div id="mix-pane" hidden>
+            <label for="limit">Budget in rupees</label>
+            <div class="amount">₹<input id="limit" type="number" inputmode="numeric" min="0" max="100000000" value="4000" step="1" required></div>
+            <input type="range" id="budget-slider" aria-label="Adjust budget in rupees" min="0" max="7000" step="1" value="4000">
+            <p id="summary" role="status"></p>
+            <p class="helper">Pin must-haves. We fit as many other items as possible, cheapest first.</p>
+            <div id="choices"></div>
+            <button id="add-mix" class="btn primary action" disabled>Add mix to cart</button>
+            <button id="save-mix" class="btn action" disabled>Save mix</button>
+            <p id="mix-feedback" role="status"></p>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+    <dialog id="library" aria-labelledby="library-heading">
+      <div class="section-header"><h2 id="library-heading">Saved mixes</h2><button class="close" aria-label="Close saved mixes">×</button></div>
+      <p>Saved to your workspace · Prices refresh from this catalog.</p>
+      <button hidden id="import-mixes" class="btn">Import earlier device mixes</button>
+      <div id="collection"></div>
+      <p role="status" id="saved-message"></p>
+    </dialog>
+    <dialog id="basket" aria-labelledby="cart-heading">
+          <div class="section-header">
+            <h2 id="cart-heading">Studio items in bag</h2>
+            <button class="close" aria-label="Close cart">×</button>
+          </div>
+          <div id="cart-empty" class="cart-empty-box">
+            <p id="cart-status" class="cart-status" role="status" aria-live="polite">No items saved yet</p>
+          </div>
+          <ul id="cart" class="cart-list"></ul>
+          <button id="keep" class="btn primary" hidden>Sync with bag</button>
+          <span id="cart-subtotal-badge" hidden></span>
+          <p>{{ 'Demo' if demo else 'Historical' }} prices · No checkout</p>
+    </dialog>
+    
+    <dialog id="crop" aria-label="Choose area for visual search">
+      <div class="section-header"><h2>Focus on an item</h2><button class="close" aria-label="Cancel">×</button></div>
+      <canvas id="preview"></canvas>
+      <label>Zoom<input type="range" min="1" max="5" step=".1" value="1" id="zoom"></label>
+      <label>Horizontal<input type="range" min="0" max="100" value="50" id="pan-x"></label>
+      <label>Vertical<input type="range" min="0" max="100" value="50" id="pan-y"></label>
+      <button id="open-lens" class="btn">Open crop in Video Lens ↗</button>
+      <button id="local-search" class="btn primary">Match on device</button>
+      <div id="local-results" role="status"></div>
+      {% if ai_enabled %}
+      <p>Only this image goes to OpenAI. Use footage you have permission to share.</p>
+      <button id="send" class="btn primary">Send crop to OpenAI</button>
+      {% endif %}
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>{{ 'Demo prices' if 'Synthetic' in catalog.source.name else 'Historical prices' }} · Catalog from {% if catalog.source.url.startswith(('https://', 'http://')) %}<a href="{{ catalog.source.url }}">{{ catalog.source.name }}</a>{% else %}{{ catalog.source.name }}{% endif %} · {{ catalog.source.license }}</span>
+    </div>
+  </footer>
+</body>
+</html>

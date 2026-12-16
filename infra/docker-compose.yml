@@ -1,0 +1,20 @@
+# Local stack: docker compose -f infra/docker-compose.yml up --build
+# Open http://localhost:3000 . Prices come from the bundled demo catalog and are labelled as such.
+services:
+  legacy:
+    build: { context: .., dockerfile: Dockerfile.legacy }
+    environment:
+      AMOCART_FREE_ONLY: "1"
+      AMOCART_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      AMOCART_DB: /tmp/library.sqlite3
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5312/healthz', timeout=3)"], interval: 15s }
+  api:
+    build: { context: .., dockerfile: services/api/Dockerfile }
+    environment:
+      AMOCART_CORS_ORIGINS: '["http://localhost:3000"]'
+  web:
+    build:
+      context: ../apps/web
+      args: { LEGACY_URL: "http://legacy:5312", API_URL: "http://api:8000" }
+    ports: ["3000:3000"]
+    depends_on: [legacy, api]

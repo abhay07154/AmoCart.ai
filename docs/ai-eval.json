@@ -1,0 +1,6 @@
+[
+  {"clip_needed": "A personally recorded clip showing a branded Wayona Lightning cable at the center", "expected_terms": ["wayona", "cable"], "expected_asin": "B07JW9H4J1"},
+  {"clip_needed": "A personally recorded clip showing Classmate Octane blue gel pens in their labeled pack", "expected_terms": ["classmate", "octane"], "expected_asin": "B07KCMR8D6"},
+  {"clip_needed": "A personally recorded clip showing a Prestige electric kettle", "expected_terms": ["prestige", "kettle"], "expected_asin": "B01MQZ7J8K"},
+  {"clip_needed": "The generated solid-color player smoke-test clip, which contains no product", "expected_query": ""}
+]

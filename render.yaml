@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: amocart-lens
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements-deploy.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT --url-scheme=https --max-request-body-size=200000 --threads=3 --call catalog_app:create_app
+    healthCheckPath: /healthz
+    envVars:
+      - key: AMOCART_PUBLIC_HOST
+        sync: false
+      - key: AMOCART_DATABASE_URL
+        sync: false
+      - key: AMOCART_FREE_ONLY
+        value: "1"
+      - key: AMOCART_OFFERS
+        value: database

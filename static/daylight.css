@@ -1,0 +1,81 @@
+:root{
+  color-scheme:light;
+  --bg:#faf9f6;
+  --surface:#ffffff;
+  --surface-elevated:#faf8f5;
+  --surface-input:#ffffff;
+  --border:#e4ded7;
+  --border-strong:#cfc7be;
+  --text:#1c1a17;
+  --text-muted:#655e55;
+  --text-subtle:#7a7268;
+  --mint:#d84530;
+  --mint-hover:#bd3b24;
+  --mint-ink:#ffffff;
+  --mint-tint:#fff1ec;
+  --danger:#b92b27;
+  --danger-tint:#fdeceb;
+  --panel:#ffffff;
+  --line:#e4ded7;
+  --muted:#655e55;
+  color:var(--text);
+  background:var(--bg);
+}
+body{background:var(--bg);color:var(--text)}
+.topbar-actions .btn,.btn,#tour button,.product-card .btn-sm{background:#fff;color:var(--text);border:1px solid #d8d4ce}
+.topbar-actions .btn svg,#tour button svg{color:inherit}
+#view-cart,.primary,#tour-play,.product-card .added,.choice[aria-pressed=true] .pin,.scene-chip[aria-pressed=true]{color:#fff;background:#171512;border-color:#171512}
+#view-cart:hover,.primary:hover,#tour-play:hover{background:#363027}
+#quantity{background:#fff;color:#191716}
+nav a{text-decoration:none;font-size:16px;font-weight:500}
+nav [aria-current]{color:inherit;border-color:#ff7052}
+nav button:hover,.topbar-actions #open-video-btn:hover,.btn-secondary:hover,#tour button:hover,#search-submit:hover,.choice:hover,.scene-chip:hover{background:#f4eee9;color:#222}
+#tour,.side-panel,.timeline-card{background:#fff;border-color:var(--line)}
+#tour{background:#f2ede7}
+#ticks i{background:#d1c9c1}
+#ticks .active{background:#dc593d}
+#tour button{border-radius:50%}
+.sample,#video-error,#moments button{color:#fff}
+#strip button[aria-pressed=true]{outline:2px solid #e45c44;outline-offset:2px;box-shadow:none}
+.side-panel{padding:20px;box-shadow:0 10px 30px #30200e08}
+#catalog-heading,#cart-heading,#library-heading,#crop h2{font:400 34px/1.1 "Times New Roman",serif;letter-spacing:-.045em;color:var(--text)}
+.modes{border-color:var(--line)}
+.modes button{color:var(--text-muted)}
+.modes [aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#query,#search-submit{color:#211e19}
+#query::placeholder{color:#71695f}
+#search,.pin,.close{background:#fff;border-color:#dcd4cb;color:var(--text)}
+#filters button{color:var(--text-muted)}
+#filters button[aria-pressed=true]{background:#ffe5dc;color:#8e2a1b}
+#results .product-card{background:#fff;border-color:#e8e3dc;color:var(--text)}
+#results .product-card:is(:hover,.linked){background:#fff3ef;border-color:#f19785}
+.product-name,.product-price{color:var(--text)}
+.product-source,.catalog-count,.results-status,.time-readout,.status-text{color:var(--text-muted)}
+.product-thumb{background-color:#f4f0ea;border-color:#e6dfd6;color:#5c544b}
+.product-card .btn-sm{color:var(--text);border-color:#d4ccc3;background:#fff}
+.product-card .btn-sm:hover{background:#ffe1d5;border-color:#e48f7c;color:#7e2315}
+.product-card .btn-sm.added{background:#171512;border-color:#171512;color:#fff}
+.timeline-card .icon-btn{color:var(--text)}
+.timeline-card .icon-btn:hover:not(:disabled){background:#f2ede7;color:var(--mint)}
+.scrubber{background:linear-gradient(to right,var(--mint) 0%,var(--mint) var(--progress,0%),#ded8d0 var(--progress,0%),#ded8d0 100%)}
+#basket,#library,#crop{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(92vw,480px);max-height:88dvh;overflow:auto;box-shadow:0 20px 50px #1e140a24}
+#basket::backdrop,#library::backdrop,#crop::backdrop{background:#22170c66;backdrop-filter:blur(4px)}
+.cart-item{background:#faf8f5;border-color:var(--line);color:var(--text)}
+.empty-box,.cart-empty-box{background:#faf8f5;border-color:var(--line);color:var(--text-muted)}
+.cart-empty-box.has-items{background:#fff3ef;border-color:#f1b8a8;color:var(--text)}
+#cart-subtotal-badge:before,.helper,#mix-pane label{color:var(--muted)}
+.neutral,.scene-chip{background:#eee8df;color:#504941}
+.site-footer{background:transparent;border-top-color:var(--line);color:var(--text-muted)}
+.site-footer a{color:var(--text)}
+#local-results button{display:flex;justify-content:flex-start;text-align:left;font-size:14px;padding:8px 0;color:var(--text)}
+#local-results span{width:60px;height:60px;border-radius:8px;flex:none}
+#local-search,#keep{margin:14px 0}
+#local-results{font-size:13px}
+#local-results button:hover{color:#ad402c}
+.spot:is(:hover,.linked,.zoomed) span{background:#ffc0ad}
+.spot:after{color:#fff}
+@media(max-width:1070px){
+  .topbar-inner{flex-wrap:wrap;height:auto;padding:12px 0;gap:6px}
+  nav{order:3;position:static;translate:0;width:100%;justify-content:center;gap:18px}
+  nav button,nav a{font-size:14px}
+}

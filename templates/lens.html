@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Lens · AmoCart</title>
+<link rel="icon" href="/static/ribbon.svg">
+<link rel="stylesheet" href="/static/lens.css">
+<script defer src="/static/workspace.js"></script>
+<script src="/static/model/tf.min.js" defer></script>
+<script type="module" src="/static/lens.js"></script>
+<link rel="stylesheet" href="/static/shell-legacy.css">
+{% if embedded %}
+<script src="/static/theme.js"></script>
+<script defer src="/static/workspace-frame.js"></script>
+<link rel="stylesheet" href="/static/workspace-frame.css">
+{% endif %}
+</head>
+<body{% if embedded %} class="amo-embedded" data-workspace="lens"{% endif %}>
+{% include 'shell_legacy.html' %}
+
+<main>
+<div class="intro"><div><small><i></i> VIDEO LENS</small><h1>Shop the <em>frame.</em></h1></div>
+<div><button id="upload" class="primary"><span>＋</span> Open video or photo</button>
+<input hidden id="file" type="file" accept="video/*,image/jpeg,image/png,image/webp"></div></div>
+<div class="layout">
+<section>
+<div class="screen">
+<div id="stage" tabindex="0" role="group" aria-label="Drag a box around a product. Arrow keys move it, plus and minus resize it, Enter identifies it.">
+<video id="movie" playsinline muted preload="auto" src="/static/lookbook.mp4" poster="/static/loft.jpg"></video>
+<img id="photo" hidden alt="Your selected scene">
+<div id="box"><b></b><b></b><b></b><b></b></div>
+</div>
+</div>
+<div class="controls"><button id="play" aria-label="Play video">▶</button><output id="time">0:00</output><input type="range" aria-label="Seek video" id="seek" value="0" step=".01"><output id="duration"></output></div>
+<div class="caption"><strong id="scene">01 &nbsp; / &nbsp; Golden hour</strong><button id="reset">Reset demo ↺</button></div>
+<p>Pause, then drag around one object or tap to focus. Your video stays on this device.</p>
+<div class="actions"><button id="scan">Identify selection</button><button id="second">Next scene →</button></div>
+</section>
+<aside>
+<div class="selection"><canvas id="crop" width="224" height="224"></canvas><div><small id="signal" role="status">SELECTED OBJECT</small>
+<form id="search"><input id="query" maxlength="120" required placeholder="Name an object" aria-label="Product keywords"><button aria-label="Search stores">→</button></form></div></div>
+<div id="alternatives"></div>
+<button id="cloud" hidden>Ask Gemini about this crop</button>
+<button id="compare" hidden>Compare</button>
+<div class="bar"><strong id="count">Matches</strong><div class="refine"><select id="retailer" aria-label="Filter retailer"><option value="">All stores</option></select><select id="order" aria-label="Order results"><option>Best match</option><option>Price ↑</option><option>Price ↓</option></select></div></div>
+<p id="notice" role="status"></p>
+<div id="items"></div>
+<div id="stores"></div>
+<button hidden id="live">Check Google Shopping via SerpApi</button>
+</aside>
+</div>
+<footer>On-device MobileNet v1 · <a href="/static/model/NOTICE.txt">Credits</a> · <a href="https://www.kaggle.com/datasets/karkavelrajaj/amazon-sales-dataset" rel="noreferrer">Amazon data by Karkavelraj Ajay</a> (CC BY-NC-SA 4.0) · <a href="https://www.kaggle.com/datasets/PromptCloudHQ/flipkart-products" rel="noreferrer">Flipkart by PromptCloudHQ</a> (CC BY-SA 4.0). Filtered and normalized. Demo scenes are illustrative.</footer>
+</main>
+</body></html>
