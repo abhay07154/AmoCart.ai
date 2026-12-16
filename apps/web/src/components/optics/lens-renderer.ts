@@ -79,8 +79,8 @@ void main(){
   float triB=cos(ang*3.-1.5708-uTime*.22);
   float energy=(.85+.18*breathe+.42*uJelly)*glass;
   float pullBias=dot(dir,uPull)*.085*glass;
-  float jRadA=uRad*(1.045+(.045*triA+.012*w1)*energy+pullBias*.7);
-  float jRadB=uRad*(1.095+(.062*triB+.014*w2)*energy+pullBias*.95);
+  float jRadA=uRad*(1.03+(.03*triA+.01*w1)*energy+pullBias*.5);
+  float jRadB=uRad*(1.06+(.04*triB+.01*w2)*energy+pullBias*.7);
   float outMask=(1.-aa)*smoothstep(.15,.98,glass);
   float bodyA=(1.-smoothstep(jRadA-uRad*.025,jRadA+uRad*.038,r))*outMask;
   float ridgeA=exp(-pow((r-jRadA)/(uRad*.024),2.))*outMask;
@@ -91,7 +91,7 @@ void main(){
   vec3 jellyCol=mix(jellyColA,jellyColB,.48);
   float jellyStrength=mix(.74,.40,uTheme)*glass;
   float jellyA=(bodyA*.30+ridgeA*.64+bodyB*.20+ridgeB*.34)*jellyStrength;
-  float glow=exp(-max(r-uRad,0.)/(uRad*.11))*outMask;
+  float glow=exp(-max(r-uRad,0.)/(uRad*.08))*outMask;
   vec3 glowC=mix(mix(darkPurple,neonPurple,.6),vec3(.38,.20,.78),uTheme);
   float glowA=glow*mix(.52,.24,uTheme);
   float outerA=clamp(glowA+jellyA,0.,1.);

@@ -286,7 +286,7 @@ html.logo-reveal .wm-ai { animation: wm-in 0.6s 0.6s var(--ease-out-expo) both; 
 [data-theme=light] .optic-floor-fade {
   background: linear-gradient(180deg, transparent 0%, rgb(241 245 249 / 0.35) 58%, rgb(248 250 252 / 0.78) 100%);
 }
-.optic-title{font-size:min(8.9vw,15vh);line-height:.84;letter-spacing:-.065em;text-shadow:0 2px 20px #0009}
+.optic-title{font-size:min(7.6vw,12.6vh);line-height:.84;letter-spacing:-.065em;text-shadow:0 2px 20px #0009}
 [data-theme=light] .optic-title{text-shadow:0 1px 12px #ffffffca}
 .optic-title>span:nth-child(2){letter-spacing:-.072em}
 .optic-status{color:var(--fg-2)}

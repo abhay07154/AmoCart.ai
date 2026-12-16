@@ -25,7 +25,7 @@ const LINE1 = "Look at anything.";
 const LINE2 = "Find it everywhere.";
 const IMG = "/assets/peaky-scene.jpg";
 
-const heroRadius = (w: number, h: number) => Math.min(h * (w < 960 && h > w ? 0.2 : 0.205), w * 0.32);
+const heroRadius = (w: number, h: number) => Math.min(h * (w < 960 && h > w ? 0.212 : 0.222), w * 0.34);
 const fullRadius = (w: number, h: number) => Math.hypot(w, h) / 2 * 1.05;
 
 function heroComposition(w: number, h: number, iw: number, ih: number) {
@@ -50,8 +50,6 @@ export function OpticsScene({ onSearch, onReady }: {
   const reticleEls = useRef<(HTMLButtonElement | null)[]>([]);
   const chapters = useRef<(HTMLDivElement | null)[]>([]);
 
-  const hudZoom = useRef<HTMLSpanElement>(null);
-  const hudFocus = useRef<HTMLSpanElement>(null);
   const frameEdge = useRef<HTMLDivElement>(null);
   const pedestal = useRef<HTMLDivElement>(null);
   const floorFade = useRef<HTMLDivElement>(null);
@@ -200,10 +198,6 @@ export function OpticsScene({ onSearch, onReady }: {
         ho.style.transform = `scale(${1 - Math.min(st.frame, 0.18) * 0.28})`;
         ho.style.visibility = orbitFade <= 0.001 ? "hidden" : "visible";
       }
-      const zoom = st.zoom.toFixed(2) + "×";
-      const focus = `${(st.fx/iw).toFixed(2)}, ${(st.fy/ih).toFixed(2)}`;
-      if (hudZoom.current && hudZoom.current.textContent !== zoom) hudZoom.current.textContent = zoom;
-      if (hudFocus.current && hudFocus.current.textContent !== focus) hudFocus.current.textContent = focus;
       const fb=fallbackImg.current;
       if(fb)Object.assign(fb.style,{left:"0",top:"0",width:iw+"px",maxWidth:"none",transformOrigin:"0 0",
         transform:`translate(${offsetX}px,${offsetY}px) scale(${sc})`,clipPath:`circle(${st.rad/sc}px at ${(view.cx-offsetX)/sc}px ${(view.cy-offsetY)/sc}px)`});
@@ -484,12 +478,7 @@ export function OpticsScene({ onSearch, onReady }: {
           </button>
         ))}
 
-        <div className="optic-status pointer-events-none absolute inset-x-[clamp(16px,3vw,32px)] top-[calc(var(--app-header-height)+20px)] flex items-start justify-between gap-6 font-mono text-[11px] text-fg-3">
-          <p className="max-w-[28ch] leading-relaxed [text-shadow:0_1px_14px_var(--text-glow)]">Sample scene. <span>Boxes are curated, not model output.</span></p>
-          <p className="text-right leading-relaxed max-sm:hidden">zoom <span ref={hudZoom} className="text-fg-2">1.00×</span><br />focus <span ref={hudFocus} className="text-fg-2">0.50, 0.50</span></p>
-        </div>
-
-        <h1 ref={head} className="optic-title pointer-events-none absolute bottom-[clamp(18px,3vh,40px)] left-[clamp(16px,3vw,32px)] right-[clamp(16px,3vw,32px)] max-lg:bottom-[calc(96px_+_env(safe-area-inset-bottom))] text-[clamp(32px,min(6.4vw,9.2vh),112px)] leading-[0.88] tracking-[-0.055em] text-fg" aria-label={`${LINE1} ${LINE2}`}>
+        <h1 ref={head} className="optic-title pointer-events-none absolute bottom-[clamp(18px,3vh,40px)] left-[clamp(16px,3vw,32px)] right-[clamp(16px,3vw,32px)] max-lg:bottom-[calc(96px_+_env(safe-area-inset-bottom))] text-[clamp(30px,min(7.6vw,12.6vh),140px)] leading-[0.88] tracking-[-0.055em] text-fg" aria-label={`${LINE1} ${LINE2}`}>
           {[{ t: LINE1, w: 800 }, { t: LINE2, w: 265 }].map((line, idx) => (
             <span key={line.t} className={`block overflow-hidden pb-[0.14em] ${idx === 0 ? "-mb-[0.14em]" : "-mt-[0.02em]"}`} aria-hidden>
               {[...line.t].map((c, i) => <span key={i} data-c data-w={line.w} className="inline-block whitespace-pre" style={{ fontVariationSettings: `"wght" ${line.w}` }}>{c}</span>)}

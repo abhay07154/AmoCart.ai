@@ -19,14 +19,13 @@ html { scroll-padding-top: calc(var(--app-header-height) + 12px); }
   z-index: 30;
   top: 0;
   height: var(--app-header-height);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-  background: color-mix(in srgb, var(--surface-glass) 92%, transparent);
-  backdrop-filter: blur(24px) saturate(1.4);
+  border: none;
+  background: transparent;
+  box-shadow: none;
 }
 [data-theme="light"] .app-header {
-  background: rgb(255 255 255 / 0.88);
-  border-bottom-color: rgb(15 23 42 / 0.08);
-  box-shadow: 0 1px 0 rgb(15 23 42 / 0.04), 0 10px 30px -20px rgb(51 65 120 / 0.16);
+  background: transparent;
+  box-shadow: none;
 }
 
 .app-header-inner {
@@ -198,6 +197,32 @@ html { scroll-padding-top: calc(var(--app-header-height) + 12px); }
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition: color 0.16s, background-color 0.16s;
+}
+.app-nav[data-variant="header"] {
+  gap: 0;
+  transition: gap 0.28s var(--ease-out-expo);
+}
+.app-nav[data-variant="header"]:is(:hover, :focus-within) {
+  gap: 6px;
+}
+.app-nav[data-variant="header"] .app-nav-link:not([aria-current]) {
+  max-width: 0;
+  padding-inline: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    max-width 0.32s var(--ease-out-expo),
+    padding-inline 0.32s var(--ease-out-expo),
+    opacity 0.2s ease,
+    color 0.16s,
+    background-color 0.16s;
+}
+.app-nav[data-variant="header"]:is(:hover, :focus-within) .app-nav-link:not([aria-current]) {
+  max-width: 180px;
+  padding-inline: 16px;
+  opacity: 1;
+  pointer-events: auto;
 }
 .app-nav-link:hover:not([aria-current]) {
   background: rgb(168 85 247 / 0.1);

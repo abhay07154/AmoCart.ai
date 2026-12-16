@@ -141,7 +141,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
           <svg
             aria-hidden="true"
             viewBox="0 0 240 240"
-            className="hero-lightning-ring pointer-events-none absolute -inset-[6%] size-[112%] overflow-visible"
+            className="hero-lightning-ring pointer-events-none absolute -inset-[4%] size-[108%] overflow-visible"
           >
             <path
               className="hero-bolt-a"
@@ -226,7 +226,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
             animate={{ opacity: 1, x: 0, y: 0 }}
             whileHover={reduced ? undefined : { scale: 1.05, y: -4 }}
             transition={{ type: "spring", stiffness: 280, damping: 24 }}
-            className="hero-float-card hero-float-a pointer-events-auto absolute left-[clamp(24px,3.2vw,64px)] top-[16%] w-[156px] text-left"
+            className="hero-float-card hero-float-a pointer-events-auto absolute left-[clamp(24px,3.2vw,64px)] top-[19%] w-[156px] text-left"
             data-active={activeId === HERO_SCENES[0].id ? "1" : "0"}
           >
             {activeId === HERO_SCENES[0].id && (
@@ -252,7 +252,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
             animate={{ opacity: 1, x: 0, y: 0 }}
             whileHover={reduced ? undefined : { scale: 1.05, y: -4 }}
             transition={{ type: "spring", stiffness: 280, damping: 24, delay: 0.08 }}
-            className="hero-float-card hero-float-b pointer-events-auto absolute left-[clamp(196px,13.5vw,244px)] top-[29%] w-[150px] text-left"
+            className="hero-float-card hero-float-b pointer-events-auto absolute left-[clamp(196px,13.5vw,244px)] top-[26%] w-[150px] text-left"
             data-active={activeId === HERO_SCENES[1].id ? "1" : "0"}
           >
             {activeId === HERO_SCENES[1].id && (
@@ -274,7 +274,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
             initial={reduced ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 280, damping: 24, delay: 0.14 }}
-            className="hero-float-card hero-float-c pointer-events-auto absolute left-[clamp(24px,3.2vw,64px)] top-[46%] w-[212px] text-left"
+            className="hero-float-card hero-float-c pointer-events-auto absolute left-[clamp(24px,3.2vw,64px)] top-[50%] w-[212px] text-left"
           >
             <div className="mb-2 flex items-center justify-between text-[12px] font-medium text-[var(--reticle)]">
               <span className="inline-flex items-center gap-1">
@@ -357,7 +357,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
             initial={reduced ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 24, delay: 0.18 }}
-            className="hero-float-card hero-float-c pointer-events-auto absolute right-[clamp(24px,3.2vw,64px)] top-[47%] w-[204px]"
+            className="hero-float-card hero-float-c pointer-events-auto absolute right-[clamp(24px,3.2vw,64px)] top-[56%] w-[204px]"
           >
             <AnimatePresence mode="wait">
               <motion.div

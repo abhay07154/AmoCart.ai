@@ -2,7 +2,6 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ScrollProgress } from "@/components/vendor/scroll-progress";
 import { Closer } from "./closer";
 import { FoundSection } from "./found-section";
 import { OpticsScene } from "./optics-scene";
@@ -29,7 +28,6 @@ function Story({ initial }: { initial: string }) {
   };
   return (
     <>
-      <ScrollProgress className="top-[var(--app-header-height)] h-px bg-[linear-gradient(90deg,#6366f1,#22d3ee,#a78bfa)]" />
       <OpticsScene onSearch={search} onReady={() => {
         if (initial || location.hash === "#found") revealFound(false);
       }} />
