@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { Search, Heart } from "lucide-react";
-import { fetchDiscover, type DiscoverItem } from "@/lib/api";
+import { fetchDiscover, fetchScene, type DiscoverItem } from "@/lib/api";
 import { formatPaise, spriteStyle } from "@/lib/format";
 import { PriceBadge } from "@/components/discover/price-badge";
 import { useSaved } from "@/components/discover/use-saved";
@@ -12,114 +12,15 @@ import { useSaved } from "@/components/discover/use-saved";
 import { cn } from "@/lib/cn";
 import { RETICLES } from "./optics-scene";
 
-const PEAKY_SCENE_ITEMS: (DiscoverItem & { thumb?: string; thumbPos?: string })[] = [
-  {
-    id: "DEMO-CAP-001",
-    name: "Herringbone Tweed 8-Panel Flat Cap",
-    kind: "Headwear",
-    tags: "flat cap, tweed, headwear, peaky",
-    art: 0,
-    source: "Scene match",
-    reason: "Charcoal wool-blend newsboy silhouette from the sample frame",
-    price_paise: 249900,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-flat-cap.jpg",
-  },
-  {
-    id: "DEMO-COT-002",
-    name: "Tailored Charcoal Wool Overcoat",
-    kind: "Outerwear",
-    tags: "wool overcoat, coat, trench, blazer, peaky",
-    art: 0,
-    source: "Scene match",
-    reason: "Structured notch-lapel heavy wool overcoat in matte charcoal",
-    price_paise: 1490000,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-wool-overcoat.jpg",
-  },
-  {
-    id: "DEMO-WTC-003",
-    name: "Vintage Brass Chain Pocket Watch",
-    kind: "Watches",
-    tags: "pocket watch, watch, gold, brass, timepiece",
-    art: 0,
-    source: "Scene match",
-    reason: "Antique gold-tone mechanical fob watch with waistcoat chain",
-    price_paise: 899000,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-pocket-watch.jpg",
-  },
-  {
-    id: "DEMO-BAG-004",
-    name: "Full-Grain Leather Gladstone Bag",
-    kind: "Bags",
-    tags: "leather bag, briefcase, duffle, weekender",
-    art: 0,
-    source: "Scene match",
-    reason: "Distressed espresso leather weekender with brass buckle straps",
-    price_paise: 1240000,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-gladstone-bag.jpg",
-  },
-  {
-    id: "DEMO-GLS-005",
-    name: "Round Wire-Frame Optical Glasses",
-    kind: "Eyewear",
-    tags: "round glasses, wire glasses, eyewear, shades",
-    art: 0,
-    source: "Scene match",
-    reason: "Slim heritage metal round frames with anti-glare lenses",
-    price_paise: 429000,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-wire-glasses.jpg",
-  },
-  {
-    id: "DEMO-BTS-006",
-    name: "Oxblood Cap-Toe Leather Lace Boots",
-    kind: "Footwear",
-    tags: "leather boots, boots, shoes, footwear",
-    art: 0,
-    source: "Scene match",
-    reason: "Goodyear-welted burnished leather derby boots from the sample frame",
-    price_paise: 749000,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-leather-boots.jpg",
-  },
-  {
-    id: "DEMO-VST-007",
-    name: "Charcoal Herringbone Tweed Waistcoat",
-    kind: "Tailoring",
-    tags: "waistcoat, vest, tweed, suit, peaky",
-    art: 0,
-    source: "Scene match",
-    reason: "Five-button tailored herringbone wool vest worn beneath the overcoat",
-    price_paise: 549000,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-tweed-waistcoat.jpg",
-  },
-  {
-    id: "DEMO-TIE-008",
-    name: "Black Woven Silk Tie & Brass Collar Pin",
-    kind: "Accessories",
-    tags: "silk tie, necktie, collar pin, brass, accessories",
-    art: 0,
-    source: "Scene match",
-    reason: "Matte black grenadine silk tie paired with antique brass collar bar",
-    price_paise: 189000,
-    price_kind: "demo",
-    thumb: "/assets/peaky/peaky-silk-tie.jpg",
-  },
-];
-
-export function ResultRow({ item, index, saved, onToggle }: { item: DiscoverItem & { thumb?: string; thumbPos?: string }; index: number; saved: boolean; onToggle: (id: string, active: boolean) => void }) {
+export function ResultRow({ item, index, saved, onToggle }: { item: DiscoverItem; index: number; saved: boolean; onToggle: (id: string, active: boolean) => void }) {
   const sprite = spriteStyle(item.art);
   return (
     <motion.li initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-8% 0px" }} transition={{ duration: 0.6, delay: (index % 4) * 0.07, ease: [0.16, 1, 0.3, 1] }}
       className="match-line group grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-5 border-t border-border py-5 transition-colors hover:border-[var(--reticle)] max-sm:grid-cols-[56px_minmax(0,1fr)_auto] max-sm:gap-3">
       <div className="match-art size-[72px] overflow-hidden rounded-lg bg-[#141122] max-sm:size-14">
-        {item.thumb ? (
+        {item.image ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={item.thumb} alt={item.name} className="size-full object-cover transition-transform duration-700 group-hover:scale-110" style={{ objectPosition: item.thumbPos ?? "50% 50%" }} />
+          <img src={item.image} alt={item.name} referrerPolicy="no-referrer" className="size-full object-cover transition-transform duration-700 group-hover:scale-110" />
         ) : sprite ? <div role="img" aria-label={item.name} className="size-full bg-no-repeat transition-transform duration-700 group-hover:scale-110" style={sprite} /> : <div className="grid size-full place-items-center p-1 text-center font-mono text-[11px] text-slate-700" aria-hidden>#{String(index + 1).padStart(2, "0")}</div>}
       </div>
       <div className="min-w-0">
@@ -141,19 +42,22 @@ export function ResultRow({ item, index, saved, onToggle }: { item: DiscoverItem
 export function FoundSection({ query, onQuery }: { query: string; onQuery: (q: string) => void }) {
   const saved = useSaved();
   const term = query.trim();
-  // Both catalogues lead with the studio sample. Match IDs, never unrelated top-ranked results.
-  const { data, isPending: loading, isError: failed, refetch } = useQuery({
+  const scene = useQuery({ queryKey: ["scene"], queryFn: ({ signal }) => fetchScene(signal), staleTime: 300_000 });
+  const found = useQuery({
     queryKey: ["found", term],
     queryFn: ({ signal }) => fetchDiscover({ q: term }, signal),
+    enabled: Boolean(term),
     staleTime: 300_000,
   });
-  const rows = data?.items ?? [];
+  const { isPending: loading, isError: failed, refetch } = term ? found : scene;
+  const sceneItems = scene.data ?? [];
+  const rows = found.data?.items ?? [];
   const lowerTerm = term.toLowerCase();
   const sceneMatches = term
-    ? PEAKY_SCENE_ITEMS.filter((item) =>
+    ? sceneItems.filter((item) =>
         `${item.name} ${item.kind} ${item.tags} ${item.reason}`.toLowerCase().includes(lowerTerm)
       )
-    : PEAKY_SCENE_ITEMS;
+    : sceneItems;
   const items = term
     ? (sceneMatches.length > 0 ? [...sceneMatches, ...rows.filter((r) => !sceneMatches.some((s) => s.id === r.id))] : rows)
     : sceneMatches;

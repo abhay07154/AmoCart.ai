@@ -7,8 +7,8 @@ import time
 
 from flask import Blueprint, g, jsonify, request
 
-from discovery import Discovery
 from origin import same_origin
+from product_catalog import build_discovery
 from shopping import install_search
 from storage import Store
 from workspace_api import install_workspace
@@ -74,6 +74,8 @@ def install(app, source, synthetic):
 
     @api.after_request
     def finish(response):
+        if not hasattr(g, "trace"):  # Refused before begin(), for example over plain HTTP.
+            return response
         if hasattr(g, "issue"):
             response.set_cookie(
                 "amo_local",
@@ -100,28 +102,10 @@ def install(app, source, synthetic):
         )
         return response
 
-    listings = install_search(app, api, db)
-    merged = source.copy()
-    for item in listings:
-        if item["paise"] is not None:
-            merged[item["id"]] = {
-                "name": item["name"],
-                "recorded_sale_price_paise": item["paise"],
-                "category": source.get(item["id"], {}).get("category", item["store"]),
-                "archive": True,
-            }
-    index = Discovery(merged, synthetic)
+    index = build_discovery(source, synthetic, install_search(app, api, db))
+    app.extensions["amocart_index"] = index
     for key in studio & index.items.keys():
         index.items[key]["studio"] = True
-    for item in listings:
-        if item["id"] in index.items:
-            index.items[item["id"]].update(
-                url=item["url"],
-                image=item["image"],
-                source=item["store"]
-                + " · Historical · "
-                + (item["date"] or "Date unknown"),
-            )
     install_workspace(api, db, index.items, studio, TTL)
     from identity import install_identity
 

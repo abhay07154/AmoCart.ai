@@ -43,6 +43,9 @@ def install_identity(api, db, ttl):
                 "error": "Use 3–32 letters, numbers or underscores and a 12–128 character password."
             }, 400
         handle = handle.lower()
+        # Addresses can be shared or spoofed behind proxies, so guesses are also limited per account.
+        if not allow("handle:" + handle):
+            return {"error": "Slow down. Try again in a minute."}, 429
         now = int(time.time())
         with db.transaction(handle) as run:
             if action == "register":

@@ -1,53 +1,23 @@
 """Text-only retrieval. Untrusted merchant data never becomes HTML or a server fetch."""
 
-import hashlib
 import json
 import os
-import re
 import time
-from collections import OrderedDict, defaultdict
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import lru_cache
 from http.client import HTTPException
-from pathlib import Path
 from threading import Lock
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
 from flask import g, request
 
+from product_catalog import STORES, Merchant, listings, load_merchants, read_json, safe, tokens
 from scripts.import_catalog import price_in_paise
 
 POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="offers")
-STORES = {"Amazon": "www.amazon.in", "Flipkart": "www.flipkart.com"}
-ALIASES = {
-    "headset": "headphone",
-    "earphone": "headphone",
-    "notebook": "laptop",
-    "sunglass": "sunglasses",
-    "computermouse": "mouse",
-    "purse": "handbag",
-    "loudspeaker": "speaker",
-    "rucksack": "backpack",
-    "lampshade": "lamp",
-}
-
-
-def tokens(q):
-    words = re.findall("[a-z0-9]+", q.lower())
-    return tuple(
-        dict.fromkeys(
-            ALIASES.get(w, w)
-            for word in words
-            if (
-                w := word[:-1]
-                if word.endswith("s") and not word.endswith("ss")
-                else word
-            )
-            and w not in ("a", "and", "of", "the", "for", "computer", "reflex")
-        )
-    )
 
 
 def limiter(cap):
@@ -64,104 +34,6 @@ def limiter(cap):
             return counters[k] <= cap
 
     return allow
-
-
-def safe(url, hosts):
-    try:
-        parts = urlsplit(url)
-        return (
-            isinstance(url, str)
-            and parts.scheme == "https"
-            and parts.netloc in hosts
-            and not re.search(r"[\s\\\x00-\x1f]", url)
-        )
-    except (TypeError, ValueError, AttributeError):
-        return False
-
-
-class Merchant:
-    def __init__(self, store, rows):
-        self.index = defaultdict(set)
-        self.rows = []
-        seen = set()
-        for row in rows:
-            if row["store"] != store or not safe(row["url"], [STORES[store]]):
-                continue
-            name = " ".join(row["name"].split())[:240]
-            if not name or name.casefold() in seen or row["url"] in seen:
-                continue
-            seen.update([name.casefold(), row["url"]])
-            image = row.get("image") or ""
-            if not safe(image, ["m.media-amazon.com"]) and not re.fullmatch(
-                r"https://[a-z0-9-]+\.flixcart\.com/image/[\w./%-]+", image
-            ):
-                image = ""
-            if "flixcart.com/image/" in image:
-                image = (
-                    "https://rukminim2.flixcart.com/image/416/416/"
-                    + image.split("/image/", 1)[1]
-                )
-            row["id"] = (
-                row["url"].rsplit("/", 1)[-1]
-                if store == "Amazon"
-                else "fk-" + hashlib.sha256(row["url"].encode()).hexdigest()[:24]
-            )
-            words = tokens(name)
-            for word in words:
-                self.index[word].add(len(self.rows))
-            self.rows.append((words, {**row, "name": name, "image": image}))
-
-    def search(self, terms):
-        ids = set.intersection(*(self.index.get(t, set()) for t in terms))
-
-        if terms == ("mouse",):
-            ids = {
-                i
-                for i in ids
-                if set(self.rows[i][0])
-                & {"dpi", "wired", "wireless", "optical", "bluetooth", "gaming", "usb"}
-                and not set(self.rows[i][0])
-                & {
-                    "pad",
-                    "mat",
-                    "mousepad",
-                    "mickey",
-                    "remote",
-                    "organizer",
-                    "keyboard",
-                    "cable",
-                    "protector",
-                    "receiver",
-                    "hub",
-                }
-            }
-
-        def score(i):
-            words, row = self.rows[i]
-            return (
-                "lamp" in terms and "table" not in words,
-                bool(
-                    set(words[:7])
-                    & {
-                        "case",
-                        "cover",
-                        "cable",
-                        "adapter",
-                        "protector",
-                        "holder",
-                        "stand",
-                        "charger",
-                    }
-                    - set(terms)
-                ),
-                "headphone" in terms and "headphone" not in row["name"].lower(),
-                sum(words.index(t) for t in terms),
-                row["paise"] is None,
-                len(words),
-                i,
-            )
-
-        return [self.rows[i][1] for i in sorted(ids, key=score)[:8]]
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -229,6 +101,23 @@ def provider(db, key, q):
         return [], "Shopping service unavailable or quota exhausted."
 
 
+def demo_offers(app, q):
+    """Labelled demo products, used only when no retailer data is loaded."""
+    found = app.extensions["amocart_index"].rank(q, set(), 10**10, "", "best", 0)
+    return [
+        {
+            "id": p["id"],
+            "store": "AmoCart demo",
+            "name": p["name"],
+            "paise": p["price"],
+            "date": "Demo price",
+            "url": "/?" + urlencode({"q": p["name"]}),
+            "image": p.get("image", ""),
+        }
+        for p in found["items"][:8]
+    ]
+
+
 def install_search(app, api, db):
     file = os.getenv("AMOCART_OFFERS")
     if file == "database":
@@ -238,21 +127,15 @@ def install_search(app, api, db):
             ).fetchone()
         rows = json.loads(snapshot[0]) if snapshot else []
     else:
-        rows = json.loads(Path(file).read_text()) if file else []
+        rows = read_json(file) if file else []
 
-    merchants = [Merchant(s, rows) for s in STORES]
-    key = (
-        os.getenv("AMOCART_SERPAPI_FREE_KEY")
-        if os.getenv("AMOCART_FREE_ONLY") == "1"
-        else None
-    )
+    merchants = load_merchants(rows)
+    # The public prototype never calls a provider, even if a key is set by mistake.
+    providers = os.getenv("AMOCART_FREE_ONLY") == "1" and not app.config.get("HOSTED")
+    key = os.getenv("AMOCART_SERPAPI_FREE_KEY") if providers else None
     allow = limiter(45)
     live_allow = limiter(4)
-    gemini = (
-        os.getenv("AMOCART_GEMINI_FREE_KEY")
-        if os.getenv("AMOCART_FREE_ONLY") == "1"
-        else None
-    )
+    gemini = os.getenv("AMOCART_GEMINI_FREE_KEY") if providers else None
 
     @api.post("/identify")
     def identify():
@@ -333,7 +216,7 @@ def install_search(app, api, db):
         terms = tokens(q)
         if not 1 <= len(terms) <= 10:
             return {"error": "Use 1–10 product keywords in English."}, 400
-        items = lookup(terms)
+        items = lookup(terms) if any(m.rows for m in merchants) else demo_offers(app, q)
         msg = ""
         live = []
         if data.get("live"):
@@ -359,4 +242,4 @@ def install_search(app, api, db):
         )
         return {"items": live + items, "message": msg}
 
-    return [item for merchant in merchants for _, item in merchant.rows]
+    return listings(merchants)

@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BorderBeam } from "@/components/vendor/border-beam";
 import { formatPaise } from "@/lib/format";
+import { NOT_COMPARABLE, priceGap } from "@/lib/price-gap";
 import { fetchOffers, identifyWithCloud, type Offer } from "@/lib/lens-api";
 import { classifyCanvas, LABEL_ALIASES, type Prediction } from "@/lib/mobilenet";
 import {
@@ -166,7 +167,9 @@ export function LensWorkspace() {
           setRetailer((prev) => (prev && data.items.some((r) => r.store === prev) ? prev : ""));
         }
         const suffix = data.items.length
-          ? "Similar items, not verified matches. Select two to compare. Verify historical prices at the store."
+          ? data.items.every((r) => r.date === "Demo price")
+            ? "Demo products with demo prices, not real offers. Select two to compare."
+            : "Similar items, not verified matches. Select two to compare. Verify historical prices at the store."
           : "No listings matched. Try shorter keywords or open a store directly below.";
         setNotice([data.message, suffix].filter(Boolean).join(" "));
       } catch (err) {
@@ -289,6 +292,17 @@ export function LensWorkspace() {
     };
   }, []);
 
+  // A shared link (/lens?q=…) searches for its own words. Scanning the demo would overwrite them.
+  const runLinkedSearch = useCallback(() => {
+    const linked = isCustomMedia ? "" : (searchParams.get("q") ?? "").trim().slice(0, 120);
+    if (!linked) return false;
+    setSignal("WORKSPACE SEARCH");
+    setQuery(linked);
+    setHasCropPreview(false);
+    void runSearch(linked, false, false);
+    return true;
+  }, [isCustomMedia, runSearch, searchParams]);
+
   const handleVideoLoaded = useCallback(() => {
     const movie = movieRef.current;
     if (!movie || mediaKind !== "video") return;
@@ -304,24 +318,15 @@ export function LensWorkspace() {
     if (initializedRef.current && !isCustomMedia) return;
     initializedRef.current = true;
 
-    const initialQ = !isCustomMedia ? searchParams.get("q") : null;
-    if (initialQ) {
-      const trimmed = initialQ.slice(0, 120);
-      setSignal("WORKSPACE SEARCH");
-      setQuery(trimmed);
-      setHasCropPreview(false);
-      void runSearch(trimmed, false, false);
-    } else {
-      void identifySelection(rect, isCustomMedia);
-    }
-  }, [identifySelection, isCustomMedia, mediaKind, rect, runSearch, searchParams]);
+    if (!runLinkedSearch()) void identifySelection(rect, isCustomMedia);
+  }, [identifySelection, isCustomMedia, mediaKind, rect, runLinkedSearch]);
 
   const handlePhotoLoaded = useCallback(() => {
     if (mediaKind !== "image") return;
     setMediaError(null);
     setMediaReady(true);
-    void identifySelection(rect, true);
-  }, [identifySelection, mediaKind, rect]);
+    if (!runLinkedSearch()) void identifySelection(rect, true);
+  }, [identifySelection, mediaKind, rect, runLinkedSearch]);
 
   const invalidateSelection = useCallback(() => {
     scanVersionRef.current += 1;
@@ -574,13 +579,8 @@ export function LensWorkspace() {
   }, [visibleOffers]);
 
   const progressPct = duration > 0 ? clamp((currentTime / duration) * 100, 100) : 0;
-  const minPairPrice =
-    pair.length === 2 &&
-    pair[0]!.price !== null &&
-    pair[1]!.price !== null &&
-    pair[0]!.price !== pair[1]!.price
-      ? Math.min(pair[0]!.price, pair[1]!.price)
-      : null;
+  const pairGap = priceGap(pair, workspace.comparable);
+  const minPairPrice = pairGap?.lowest ?? null;
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-[var(--app-gutter)] py-6 lg:py-8">
@@ -1033,8 +1033,8 @@ export function LensWorkspace() {
             {/* Cross-retailer Price Summary Strip */}
             {priceSummary && (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-xs">
-                <span className="font-mono font-semibold text-success">
-                  Lowest {formatPaise(priceSummary.lowest.paise)} ({priceSummary.lowest.store})
+                <span className="font-mono font-semibold text-fg">
+                  From {formatPaise(priceSummary.lowest.paise)}{visibleOffers.length > 1 ? " · different products" : ""}
                 </span>
                 <span className="font-mono text-fg-2">
                   {priceSummary.lowest.paise === priceSummary.highest.paise
@@ -1240,7 +1240,7 @@ export function LensWorkspace() {
         <a href="/static/model/NOTICE.txt" className="underline hover:text-fg">
           Model credits
         </a>{" "}
-        · Historical snapshots from{" "}
+        · Prototype: recognition is experimental and often wrong. Items marked &ldquo;Demo price&rdquo; are not real offers. Historical records, when loaded, come from{" "}
         <a
           href="https://www.kaggle.com/datasets/karkavelrajaj/amazon-sales-dataset"
           target="_blank"
@@ -1350,9 +1350,11 @@ export function LensWorkspace() {
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-fg-2">
-                  {pair.length === 2 && pair[0]!.price !== null && pair[1]!.price !== null
-                    ? `Recorded price gap: ${formatPaise(Math.abs(pair[0]!.price - pair[1]!.price))}. Models and crawl dates may differ—verify live prices at the retailer.`
-                    : "Select a second listing in Video Lens to compare side by side."}
+                  {pairGap
+                    ? `Recorded price gap: ${formatPaise(pairGap.gap)}. Matched by title only: models and crawl dates may differ—verify live prices at the retailer.`
+                    : pair.length === 2
+                      ? NOT_COMPARABLE
+                      : "Select a second listing in Video Lens to compare side by side."}
                 </p>
                 <Link
                   href="/compare"

@@ -1,18 +1,36 @@
+# Free prototype: demo catalogue only, no paid providers. See README, "Deploying for free".
 services:
   - type: web
-    name: amocart-lens
+    name: amocart-flask
     runtime: python
     plan: free
-    autoDeployTrigger: "off"
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
     buildCommand: python -m pip install -r requirements-deploy.txt
-    startCommand: waitress-serve --listen=0.0.0.0:$PORT --url-scheme=https --max-request-body-size=200000 --threads=3 --call catalog_app:create_app
+    # Trusts only X-Forwarded-For, so rate limits see visitors rather than the Vercel and Render proxies.
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT --url-scheme=https --trusted-proxy='*' --trusted-proxy-count=3 --trusted-proxy-headers=x-forwarded-for --max-request-body-size=200000 --threads=3 --call catalog_app:create_app
     healthCheckPath: /healthz
     envVars:
-      - key: AMOCART_PUBLIC_HOST
-        sync: false
+      - key: PYTHON_VERSION
+        value: 3.14.10
       - key: AMOCART_DATABASE_URL
+        sync: false
+      - key: AMOCART_ALLOWED_ORIGINS
         sync: false
       - key: AMOCART_FREE_ONLY
         value: "1"
-      - key: AMOCART_OFFERS
-        value: database
+
+  - type: web
+    name: amocart-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: python -m pip install -e ./services/api
+    startCommand: uvicorn amocart_api.main:app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10

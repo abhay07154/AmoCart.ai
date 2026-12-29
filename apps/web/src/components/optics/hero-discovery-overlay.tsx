@@ -12,8 +12,6 @@ export type HeroSceneItem = {
   image: string;
   objectPosition: string;
   matchItem: string;
-  matchPrice: string;
-  matchConfidence: string;
   matchQuery: string;
   swatches: [string, string, string];
   pins: { label: string; x: string; y: string }[];
@@ -21,75 +19,67 @@ export type HeroSceneItem = {
 
 export const HERO_SCENES: [HeroSceneItem, HeroSceneItem, HeroSceneItem, HeroSceneItem] = [
   {
-    id: "tyler-fur",
-    title: "Statement Fur",
-    vibe: "Retro Cinema",
-    image: "/assets/hero/user-tyler-coat.png",
-    objectPosition: "50% 14%",
-    matchItem: "Tinted Aviator Shades",
-    matchPrice: "₹3,890",
-    matchConfidence: "98%",
-    matchQuery: "red tinted sunglasses",
+    id: "heritage-noir",
+    title: "Heritage Noir",
+    vibe: "Tweed & Wool",
+    image: "/assets/peaky-scene.jpg",
+    objectPosition: "36% 50%",
+    matchItem: "Charcoal Wool Overcoat",
+    matchQuery: "wool overcoat",
     swatches: ["#1a0d0a", "#6d28d9", "#c084fc"],
     pins: [
-      { label: "Tinted shades", x: "52%", y: "20%" },
-      { label: "Fur overcoat", x: "16%", y: "62%" },
+      { label: "Flat cap", x: "56%", y: "12%" },
+      { label: "Wool overcoat", x: "16%", y: "62%" },
     ],
   },
   {
-    id: "bond-couple",
-    title: "Grand Gala",
-    vibe: "Black-Tie Luxury",
-    image: "/assets/hero/bond-couple-look.jpg",
-    objectPosition: "50% 22%",
-    matchItem: "Tailored Peak-Lapel Tuxedo",
-    matchPrice: "₹18,500",
-    matchConfidence: "98%",
-    matchQuery: "black tuxedo blazer",
+    id: "golden-hour",
+    title: "Golden Hour",
+    vibe: "Warm Desk",
+    image: "/assets/loft.jpg",
+    objectPosition: "18% 50%",
+    matchItem: "Over-Ear Headphones",
+    matchQuery: "wireless headphones",
     swatches: ["#0b0914", "#6d28d9", "#c084fc"],
     pins: [
-      { label: "Evening gown", x: "18%", y: "58%" },
-      { label: "Peak tuxedo", x: "56%", y: "48%" },
+      { label: "Headphones", x: "20%", y: "66%" },
+      { label: "Laptop stand", x: "56%", y: "56%" },
     ],
   },
   {
-    id: "matrix-noir",
-    title: "Cyber Noir",
-    vibe: "Matrix Monochrome",
-    image: "/assets/hero/matrix-still.jpg",
-    objectPosition: "50% 22%",
-    matchItem: "Narrow Cyber Sunglasses",
-    matchPrice: "₹4,290",
-    matchConfidence: "99%",
-    matchQuery: "narrow black sunglasses",
+    id: "coastal-light",
+    title: "Coastal Light",
+    vibe: "Riviera Linen",
+    image: "/assets/coast.jpg",
+    objectPosition: "84% 50%",
+    matchItem: "Riviera Sunglasses",
+    matchQuery: "black sunglasses",
     swatches: ["#09090d", "#4c1d95", "#a78bfa"],
     pins: [
-      { label: "Cyber shades", x: "60%", y: "22%" },
-      { label: "Leather coat", x: "18%", y: "64%" },
+      { label: "Sunglasses", x: "48%", y: "14%" },
+      { label: "Raffia tote", x: "56%", y: "74%" },
     ],
   },
   {
-    id: "leather-moto",
-    title: "Noir Moto",
-    vibe: "Sculpted Leather",
-    image: "/assets/hero/leather-editorial-look.jpg",
-    objectPosition: "50% 24%",
-    matchItem: "Belted Leather Moto Jacket",
-    matchPrice: "₹14,900",
-    matchConfidence: "97%",
-    matchQuery: "black leather jacket",
+    id: "weekend-leather",
+    title: "Weekend Leather",
+    vibe: "Full Grain",
+    image: "/assets/peaky/peaky-gladstone-bag.jpg",
+    objectPosition: "50% 50%",
+    matchItem: "Leather Gladstone Bag",
+    matchQuery: "leather bag",
     swatches: ["#111118", "#7c3aed", "#d8b4fe"],
     pins: [
-      { label: "Moto jacket", x: "54%", y: "42%" },
-      { label: "Buckle belt", x: "24%", y: "68%" },
+      { label: "Leather bag", x: "54%", y: "42%" },
+      { label: "Brass buckle", x: "24%", y: "68%" },
     ],
   },
 ];
 
 const ACCESSORY_CARDS = [
-  { id: "watch", label: "Chrono Watch", price: "₹8,990", image: "/assets/hero/card-watch.jpg", query: "black chronograph watch" },
-  { id: "shoes", label: "Noir Boots", price: "₹7,490", image: "/assets/hero/card-shoes.jpg", query: "black leather boots" },
-  { id: "glasses", label: "Cyber Shades", price: "₹4,290", image: "/assets/hero/card-glasses.jpg", query: "narrow black sunglasses" },
+  { id: "watch", label: "Pocket Watch", image: "/assets/peaky/peaky-pocket-watch.jpg", query: "pocket watch" },
+  { id: "shoes", label: "Leather Boots", image: "/assets/peaky/peaky-leather-boots.jpg", query: "leather boots" },
+  { id: "glasses", label: "Wire Glasses", image: "/assets/peaky/peaky-wire-glasses.jpg", query: "round glasses" },
 ] as const;
 
 type Props = {
@@ -352,7 +342,7 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
             <p className="text-[12px] text-fg-3">{HERO_SCENES[3].vibe}</p>
           </motion.button>
 
-          {/* Right-lower: Live detected product match card */}
+          {/* Right-lower: suggested search for the active scene. Nothing here is model output or a price. */}
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -368,12 +358,12 @@ export function HeroDiscoveryOverlay({ lensRef, orbitRef, onPulseJelly }: Props)
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--reticle)]">
-                  <span>Detected match</span>
-                  <span>{active.matchConfidence}</span>
+                  <span>Search the look</span>
+                  <span>{active.pins.length} items</span>
                 </div>
                 <p className="mt-1.5 line-clamp-1 text-[13px] font-semibold text-fg">{active.matchItem}</p>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="font-mono text-[12px] font-semibold text-fg">{active.matchPrice}</span>
+                  <span className="text-[12px] text-fg-3">{active.vibe}</span>
                   <Link
                     href={`/lens?q=${encodeURIComponent(active.matchQuery)}`}
                     className="inline-flex items-center gap-1 rounded-full border border-[var(--reticle)]/45 bg-[var(--reticle)]/12 px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--reticle)] transition-colors hover:bg-[var(--reticle)]/22"

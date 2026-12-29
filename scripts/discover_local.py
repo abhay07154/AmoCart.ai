@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 API = ROOT / "services/api"
 WEB = ROOT / "apps/web"
+DEMO_ITEMS = 22  # 8 editorial, 6 studio and 8 scene products
 SHA = "fccb38c88feb7d28193193b7aa2cc1ea43fea4f76b84f5bee3c999327634beeb"
 HOST = "127.0.0.1"
 
@@ -79,6 +80,7 @@ def main():
         API_URL=f"http://{HOST}:8014",
     )
     env.pop("AMOCART_ARCHIVE", None)
+    env.pop("AMOCART_OFFERS", None)
     if args.archive:
         check_archive(args.archive)
         env["AMOCART_ARCHIVE"] = str(args.archive.resolve())
@@ -132,13 +134,13 @@ def main():
             cwd=API,
             env=env,
         )
-        total = 1365 if args.archive else 14
+        total = DEMO_ITEMS + (1351 if args.archive else 0)
         legacy = check_service("Flask", 5314, 1, total)
         api = check_service("FastAPI", 8014, 2, total)
         if args.archive:
             check_archive(args.archive)
         historical = sum(row[2] == "Historical INR" for row in api.values())
-        if legacy != api or historical != total - 14:
+        if legacy != api or historical != total - DEMO_ITEMS:
             raise SystemExit("Discover sources disagree. Check the catalogue inputs.")
         children["Next"] = subprocess.Popen(
             ["node_modules/.bin/next", "start", "--hostname", HOST, "--port", "3000"],

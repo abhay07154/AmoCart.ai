@@ -46,6 +46,19 @@ def _discover_kind(source: str) -> PriceKind:
     return "demo" if "demo" in source.lower() else "historical"
 
 
+def _discover_item(p: dict) -> DiscoverItem:
+    return DiscoverItem(
+        id=p["id"], name=p["name"], kind=p["kind"], tags=p["tags"], art=p["art"], source=p["source"],
+        reason=p["reason"], price_paise=p["price"], price_kind=_discover_kind(p["source"]),
+        image=p.get("image", ""))
+
+
+@router.get("/scene", response_model=list[DiscoverItem])
+def scene(request: Request) -> list[DiscoverItem]:
+    """Demo products shown in the opening scene, in display order."""
+    return [_discover_item(p) for p in _catalog(request).discovery.scene]
+
+
 @router.get("/discover", response_model=DiscoverResponse)
 def discover(
     request: Request,
@@ -57,9 +70,6 @@ def discover(
 ) -> DiscoverResponse:
     cat = _catalog(request)
     result = cat.discovery.rank(q.strip(), set(), limit * 100, kind, sort, offset)
-    items = [DiscoverItem(
-        id=p["id"], name=p["name"], kind=p["kind"], tags=p["tags"], art=p["art"], source=p["source"],
-        reason=p["reason"], price_paise=p["price"], price_kind=_discover_kind(p["source"]),
-    ) for p in result["items"]]
+    items = [_discover_item(p) for p in result["items"]]
     kinds = sorted({p["kind"] for p in cat.discovery.items.values()})
     return DiscoverResponse(items=items, total=result["total"], kinds=kinds)

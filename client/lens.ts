@@ -56,7 +56,7 @@ function render(){
     const stores=new Set(priced.map(r=>r.store)).size
     const bar=document.createElement('div');bar.className='price-summary'
     const lowEl=document.createElement('strong')
-    lowEl.textContent='Lowest ₹'+(lowest.paise/100).toLocaleString('en-IN')+' ('+lowest.store+')'
+    lowEl.textContent='From ₹'+(lowest.paise/100).toLocaleString('en-IN')+(list.length>1?' · different products':'')
     const rangeEl=document.createElement('span')
     rangeEl.textContent=lowest.paise===highest.paise
       ?stores+(stores===1?' store':' stores')

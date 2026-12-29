@@ -1,12 +1,12 @@
 type Entry={id:string,name:string,price:number,source:string,url?:string,image?:string,kind:string}
 type Lists={bag:Entry[],saved:Entry[]}
-type Experience={generation:string,handle:string|null,sort:string,q:string,pair:Entry[],mixes:{ids:string[],date:number}[],history:{mode:string,q:string}[]}
+type Experience={generation:string,handle:string|null,sort:string,q:string,pair:Entry[],comparable:boolean,mixes:{ids:string[],date:number}[],history:{mode:string,q:string}[]}
 const workspace=(()=>{
  const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
  const params=new URLSearchParams(location.search)
  const profile=get<HTMLDialogElement>('profile-panel'),form=get<HTMLFormElement>('identity'),pref=get<HTMLSelectElement>('preference')
  const warn=get('sync-error')
- let state:Experience={generation:"",handle:null,q:'',sort:'best',history:[],pair:[],mixes:[]},library:Lists={saved:[],bag:[]}
+ let state:Experience={generation:"",handle:null,q:'',sort:'best',history:[],pair:[],comparable:false,mixes:[]},library:Lists={saved:[],bag:[]}
  const channel=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel('amo-sync')
  async function request<T>(path:string,method='GET',data?:unknown):Promise<T>{
    const headers=new Headers({'Content-Type':'application/json'})
@@ -91,7 +91,7 @@ const workspace=(()=>{
  function showPair(pair=state.pair){
    const root=get('pair')
    root.replaceChildren()
-   const minPrice=pair.length===2&&pair[0].price!==pair[1].price?Math.min(pair[0].price,pair[1].price):null
+   const minPrice=pair.length===2&&state.comparable&&pair[0].price!==pair[1].price?Math.min(pair[0].price,pair[1].price):null
    for(const row of pair){
      const block=document.createElement('div'),strong=document.createElement('strong'),price=document.createElement('p')
      block.className='pair-card'+(minPrice!==null&&row.price===minPrice?' lowest':'')
@@ -117,7 +117,7 @@ const workspace=(()=>{
    }
    const lensLink=get('comparison').querySelector<HTMLAnchorElement>('a[data-route]')
    if(lensLink)lensLink.hidden=location.pathname.endsWith('/lens')
-   get('difference').textContent=pair.length===2?'Recorded gap ₹'+(Math.abs(pair[0].price-pair[1].price)/100).toLocaleString('en-IN')+'. Models and dates may differ. Verify prices at the store.':'Select two products in Discover or Video Lens to compare.'
+   get('difference').textContent=pair.length===2&&!state.comparable?'Different products, so their prices are not compared.':pair.length===2?'Recorded gap ₹'+(Math.abs(pair[0].price-pair[1].price)/100).toLocaleString('en-IN')+'. Matched by title only. Models and dates may differ. Verify prices at the store.':'Select two products in Discover or Video Lens to compare.'
    get<HTMLDialogElement>('comparison').showModal()
  }
  function toggle(id:string){
