@@ -12,6 +12,7 @@ export const DiscoverItem = z.object({
   reason: z.string(),
   price_paise: z.number().int().nonnegative(),
   price_kind: PriceKind,
+  image: z.string().optional().default(""),
 });
 export type DiscoverItem = z.infer<typeof DiscoverItem>;
 
@@ -42,6 +43,11 @@ export async function fetchDiscover(params: DiscoverParams, signal?: AbortSignal
   return DiscoverResponse.parse(await getJson(`/api/v2/discover?${qs}`, signal));
 }
 
+/** Demo products shown in the opening scene. The backend owns them, so every card can be saved. */
+export async function fetchScene(signal?: AbortSignal): Promise<DiscoverItem[]> {
+  return z.array(DiscoverItem).parse(await getJson("/api/v2/scene", signal));
+}
+
 /* ---- legacy library (saved products), same origin through the Next.js rewrite ---- */
 
 const Item = z.looseObject({ id: z.string() });
@@ -54,6 +60,7 @@ const workspaceGeneration = () => (generation ??= getJson("/api/v1/workspace").t
 export async function fetchSavedIds(): Promise<Set<string>> {
   const gen = await workspaceGeneration();
   const res = await fetch("/api/v1/library", { headers: { "X-Workspace": gen } });
+  if (res.status === 409) generation = null; // Signed in or out since: the next attempt uses the new session.
   if (!res.ok) throw new ApiError("Saved items are unavailable.", res.status);
   return new Set(Library.parse(await res.json()).saved.map((p) => p.id));
 }
@@ -65,5 +72,6 @@ export async function setSaved(id: string, active: boolean): Promise<void> {
     headers: { "Content-Type": "application/json", "X-Workspace": gen },
     body: JSON.stringify({ ids: [id], list: "saved", active }),
   });
+  if (res.status === 409) generation = null;
   if (!res.ok) throw new ApiError("Could not update saved items.", res.status);
 }

@@ -47,6 +47,7 @@ export const WorkspaceResponseSchema = z.object({
   sort: z.enum(["best", "low", "high"]).optional().default("best"),
   compare: z.array(z.string()).optional().default([]),
   pair: z.array(LibraryItemSchema).optional().default([]),
+  comparable: z.boolean().optional().default(false),
   history: z.array(HistoryEventSchema).optional().default([]),
   mixes: z.array(MixRecordSchema).optional().default([]),
 });
@@ -286,6 +287,7 @@ export function useWorkspace() {
     handle: query.data?.handle ?? null,
     compareIds: query.data?.compare ?? [],
     pair: query.data?.pair ?? [],
+    comparable: query.data?.comparable ?? false,
     history: query.data?.history ?? [],
     mixes: query.data?.mixes ?? [],
     patchWorkspace: patch.mutateAsync,

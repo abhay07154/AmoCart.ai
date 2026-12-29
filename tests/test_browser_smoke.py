@@ -187,7 +187,7 @@ class BrowserSmokeTest(unittest.TestCase):
             )
 
             with (
-                patch.dict(os.environ, {"AMOCART_DATABASE_URL":"","AMOCART_OFFERS":os.getenv("AMOCART_TEST_OFFERS",""),"AMOCART_ARCHIVE": "", "AMOCART_CATALOG": "", "AMOCART_OPENAI_MODEL": "", "AMOCART_DB": str(Path(tmpdir)/"test.db")}),
+                patch.dict(os.environ, {"AMOCART_FREE_ONLY":"0","AMOCART_DATABASE_URL":"","AMOCART_OFFERS":os.getenv("AMOCART_TEST_OFFERS",""),"AMOCART_ARCHIVE": "", "AMOCART_CATALOG": "", "AMOCART_OPENAI_MODEL": "", "AMOCART_DB": str(Path(tmpdir)/"test.db")}),
                 patch("catalog_app.CatalogAI.from_environment") as provider,
             ):
                 provider.return_value.search_terms.return_value = "black studio headphones"
@@ -259,9 +259,9 @@ class BrowserSmokeTest(unittest.TestCase):
                 cdp.eval_js("document.querySelectorAll('article input')[0].click();document.querySelectorAll('article input')[1].click()")
                 _wait_until(lambda:cdp.eval_js("compare.textContent.includes('two')"))
                 cdp.eval_js("compare.click()")
-                self.assertIn("₹",cdp.eval_js("difference.textContent"))
-                self.assertIn("Lowest ₹",cdp.eval_js("document.querySelector('.price-summary')?.textContent || ''"))
-                self.assertTrue(cdp.eval_js("!!document.querySelector('#pair .pair-card.lowest') && document.querySelector('#comparison a[data-route]').hidden"))
+                self.assertIn("Different products",cdp.eval_js("difference.textContent"))
+                self.assertIn("From ₹",cdp.eval_js("document.querySelector('.price-summary')?.textContent || ''"))
+                self.assertTrue(cdp.eval_js("document.querySelectorAll('#pair .pair-card').length===2 && !document.querySelector('#pair .pair-card.lowest') && document.querySelector('#comparison a[data-route]').hidden"))
                 cdp.eval_js("comparison.close();document.querySelector('.save-offer').click()")
                 _wait_until(lambda:cdp.eval_js("document.querySelector('.save-offer').getAttribute('aria-pressed')==='true'"))
                 cdp.eval_js("retailer.value='Flipkart';retailer.dispatchEvent(new Event('change'))")

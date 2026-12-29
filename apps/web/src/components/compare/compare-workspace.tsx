@@ -18,6 +18,7 @@ import { AssetCard } from "@/components/ui/asset-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatPaise } from "@/lib/format";
 import { fetchOffers, type Offer } from "@/lib/lens-api";
+import { NOT_COMPARABLE, priceGap } from "@/lib/price-gap";
 import { useLibrary, useWorkspace } from "@/lib/workspace-store";
 
 export function CompareWorkspace() {
@@ -34,19 +35,8 @@ export function CompareWorkspace() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const [pickerTab, setPickerTab] = useState<"vault" | "search">("vault");
 
-  const pricedPair = pair.filter((p) => p.price !== null) as Array<(typeof pair)[number] & { price: number }>;
-  const minPrice =
-    pricedPair.length === 2 && pricedPair[0]!.price !== pricedPair[1]!.price
-      ? Math.min(pricedPair[0]!.price, pricedPair[1]!.price)
-      : null;
-
-  const priceGap =
-    pricedPair.length === 2 ? Math.abs(pricedPair[0]!.price - pricedPair[1]!.price) : null;
-
-  const gapPct =
-    pricedPair.length === 2 && Math.max(pricedPair[0]!.price, pricedPair[1]!.price) > 0
-      ? Math.round((Math.abs(pricedPair[0]!.price - pricedPair[1]!.price) / Math.max(pricedPair[0]!.price, pricedPair[1]!.price)) * 100)
-      : null;
+  const gap = priceGap(pair, workspace.comparable);
+  const minPrice = gap?.lowest ?? null;
 
   const handleSwap = () => {
     if (compareIds.length !== 2) return;
@@ -115,22 +105,26 @@ export function CompareWorkspace() {
       />
 
       {/* Price Delta Summary Banner */}
-      {priceGap !== null && (
+      {pair.length === 2 && (
         <motion.div
           initial={reduced ? undefined : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success/40 bg-success-soft/35 px-5 py-3.5"
+          className={`mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 ${gap ? "border-success/40 bg-success-soft/35" : "border-border bg-surface"}`}
         >
           <div className="flex items-center gap-2.5 text-sm font-semibold text-fg">
-            <Sparkles className="h-4 w-4 text-success" aria-hidden />
+            {gap ? <Sparkles className="h-4 w-4 text-success" aria-hidden /> : <Scale className="h-4 w-4 text-fg-3" aria-hidden />}
             <span>
-              {priceGap === 0
-                ? "Both listings have the exact same recorded price."
-                : `Recorded price difference: ${formatPaise(priceGap)}${gapPct ? ` (${gapPct}% lower)` : ""}`}
+              {!gap
+                ? NOT_COMPARABLE
+                : gap.gap === 0
+                  ? "Both listings have the exact same recorded price."
+                  : `Recorded price difference: ${formatPaise(gap.gap)}${gap.percent ? ` (${gap.percent}% lower)` : ""}`}
             </span>
           </div>
           <span className="font-mono text-[11px] text-fg-2">
-            Historical snapshots — verify live price at retailer before checkout.
+            {pair.every((p) => p.source.toLowerCase().includes("demo"))
+              ? "Demo prices — not real offers."
+              : gap ? "Matched by title only — confirm the exact model and live price at the retailer." : "Historical snapshots — verify live price at retailer before checkout."}
           </span>
         </motion.div>
       )}
@@ -356,7 +350,7 @@ export function CompareWorkspace() {
         ) : searchResults.length === 0 ? (
           <p className="mt-4 text-xs text-fg-3">
             {searching
-              ? "Searching historical Amazon & Flipkart listings…"
+              ? "Searching product records…"
               : "Enter a product keyword above and click Find to add any retailer listing to Compare."}
           </p>
         ) : (

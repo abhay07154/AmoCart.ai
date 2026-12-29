@@ -1,0 +1,74 @@
+[
+  {
+    "id": "DEMO-CAP-001",
+    "name": "Herringbone Tweed 8-Panel Flat Cap",
+    "kind": "Headwear",
+    "tags": "flat cap, tweed, headwear, peaky",
+    "reason": "Charcoal wool-blend newsboy silhouette from the sample frame",
+    "price": 249900,
+    "image": "/assets/peaky/peaky-flat-cap.jpg"
+  },
+  {
+    "id": "DEMO-COT-002",
+    "name": "Tailored Charcoal Wool Overcoat",
+    "kind": "Outerwear",
+    "tags": "wool overcoat, coat, trench, blazer, peaky",
+    "reason": "Structured notch-lapel heavy wool overcoat in matte charcoal",
+    "price": 1490000,
+    "image": "/assets/peaky/peaky-wool-overcoat.jpg"
+  },
+  {
+    "id": "DEMO-WTC-003",
+    "name": "Vintage Brass Chain Pocket Watch",
+    "kind": "Watches",
+    "tags": "pocket watch, watch, gold, brass, timepiece",
+    "reason": "Antique gold-tone mechanical fob watch with waistcoat chain",
+    "price": 899000,
+    "image": "/assets/peaky/peaky-pocket-watch.jpg"
+  },
+  {
+    "id": "DEMO-BAG-004",
+    "name": "Full-Grain Leather Gladstone Bag",
+    "kind": "Bags",
+    "tags": "leather bag, briefcase, duffle, weekender",
+    "reason": "Distressed espresso leather weekender with brass buckle straps",
+    "price": 1240000,
+    "image": "/assets/peaky/peaky-gladstone-bag.jpg"
+  },
+  {
+    "id": "DEMO-GLS-005",
+    "name": "Round Wire-Frame Optical Glasses",
+    "kind": "Eyewear",
+    "tags": "round glasses, wire glasses, eyewear",
+    "reason": "Slim heritage metal round frames with anti-glare lenses",
+    "price": 429000,
+    "image": "/assets/peaky/peaky-wire-glasses.jpg"
+  },
+  {
+    "id": "DEMO-BTS-006",
+    "name": "Oxblood Cap-Toe Leather Lace Boots",
+    "kind": "Footwear",
+    "tags": "leather boots, boots, shoes, footwear",
+    "reason": "Goodyear-welted burnished leather derby boots from the sample frame",
+    "price": 749000,
+    "image": "/assets/peaky/peaky-leather-boots.jpg"
+  },
+  {
+    "id": "DEMO-VST-007",
+    "name": "Charcoal Herringbone Tweed Waistcoat",
+    "kind": "Tailoring",
+    "tags": "waistcoat, vest, tweed, suit, peaky",
+    "reason": "Five-button tailored herringbone wool vest worn beneath the overcoat",
+    "price": 549000,
+    "image": "/assets/peaky/peaky-tweed-waistcoat.jpg"
+  },
+  {
+    "id": "DEMO-TIE-008",
+    "name": "Black Woven Silk Tie & Brass Collar Pin",
+    "kind": "Accessories",
+    "tags": "silk tie, necktie, collar pin, brass, accessories",
+    "reason": "Matte black grenadine silk tie paired with antique brass collar bar",
+    "price": 189000,
+    "image": "/assets/peaky/peaky-silk-tie.jpg"
+  }
+]

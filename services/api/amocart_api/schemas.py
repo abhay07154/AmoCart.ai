@@ -31,6 +31,7 @@ class DiscoverItem(BaseModel):
     reason: str
     price_paise: int
     price_kind: PriceKind
+    image: str = ""
 
 
 class DiscoverResponse(BaseModel):

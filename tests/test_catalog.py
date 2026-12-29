@@ -39,7 +39,10 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(client.get("/api/catalog", query_string={"q": "x" * 121}).status_code, 400)
 
     def test_frame_rejects_external_urls_and_cross_origin(self):
-        with patch("catalog_app.CatalogAI.from_environment") as config:
+        with (
+            patch.dict(os.environ, AMOCART_FREE_ONLY="0"),
+            patch("catalog_app.CatalogAI.from_environment") as config,
+        ):
             client = create_app().test_client()
         url = "/api/scene-query"
         image = BytesIO()

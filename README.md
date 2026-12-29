@@ -121,7 +121,7 @@ You need Python 3.11 or newer and Node 20.9 or newer.
 ```sh
 # 1. Flask: workspace, saved items and offers
 python3 -m venv .venv && .venv/bin/pip install -r requirements-catalog.txt
-AMOCART_FREE_ONLY=1 AMOCART_ALLOWED_ORIGINS=http://127.0.0.1:3000 .venv/bin/flask --app catalog_app run --port 5312
+AMOCART_ALLOWED_ORIGINS=http://127.0.0.1:3000 .venv/bin/flask --app catalog_app run --port 5312
 
 # 2. FastAPI: catalogue search and discovery
 cd services/api && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
@@ -131,7 +131,7 @@ cd services/api && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 cd apps/web && cp .env.example .env.local && npm ci && npm run dev
 ```
 
-Open <http://127.0.0.1:3000>. It starts with the bundled demo catalogue, so no keys or downloads are needed.
+Open <http://127.0.0.1:3000>. It starts with the bundled demo catalogue, so no keys or downloads are needed. Paid AI is off unless you set `AMOCART_FREE_ONLY=0`. To add retailer offers, set the same `AMOCART_OFFERS` file for Flask and FastAPI.
 
 ## Tests and CI
 
@@ -145,7 +145,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same checks plus `npm audit
 
 ## Deploying for free
 
-A workable ₹0 setup (not automated yet, and not tested end to end):
+The ₹0 setup, defined in `render.yaml` and the Vercel project settings:
 
 ```mermaid
 flowchart LR
@@ -158,7 +158,13 @@ flowchart LR
 - Vercel Hobby is for personal, non-commercial use only.
 - Render free services sleep after 15 minutes idle, so the first request can take about a minute. Render's free Postgres expires after 30 days, which is why the database lives on Supabase.
 - Supabase pauses idle free projects after a week.
-- Set `LEGACY_URL` and `API_URL` for the Next.js build, and `AMOCART_ALLOWED_ORIGINS` on Flask to your site's address. Hosted Flask also needs `AMOCART_PUBLIC_HOST` and a TLS `AMOCART_DATABASE_URL`.
+- The public site uses the bundled demo catalogue only. Do not publish the retailer datasets until their publication rights are cleared. Lens then lists demo products marked **Demo price**.
+- Do not add a payment method to Render. Without one it suspends free services at the limit instead of billing.
+- Supabase: copy the **Session pooler** string (Render needs IPv4) and end it with `?sslmode=require`.
+- Render: create a Blueprint from this repository. It asks for `AMOCART_DATABASE_URL` and `AMOCART_ALLOWED_ORIGINS` (the Vercel address, no trailing slash).
+- Vercel: set the root directory to `apps/web`, and set `LEGACY_URL` and `API_URL` to the two Render addresses **before** building, because rewrites are fixed at build time.
+- Render deploys `main` only after CI passes. Vercel builds every push to `main`.
+- Roll back from each host's dashboard. Database setup only adds tables, so older code keeps working.
 
 ## Project layout
 
@@ -169,18 +175,20 @@ catalog_app.py       Flask app factory and entry point
 library_api.py       Saved items and bag        workspace_api.py   Compare, history, mixes
 shopping.py          Retailer offers            identity.py        Optional accounts
 retrieval.py         Catalogue search           discovery.py       Ranked discovery
+product_catalog.py   The catalogue both services share
 client/ -> static/   TypeScript sources compiled to browser modules for the Flask pages
 data/                Bundled demo catalogue     scripts/           Importers and the local launcher
 infra/               Docker Compose and a k6 load script
 docs/adr/            Architecture decisions     tests/             Flask and browser smoke tests
 ```
 
-Read the decisions behind this in [ADR 006: monorepo rebuild](docs/adr/006-monorepo-strangler-rebuild.md) and [ADR 005: Lens](docs/adr/005-lens.md).
+Read the decisions behind this in [ADR 007: shared catalogue](docs/adr/007-shared-product-catalogue.md), [ADR 006: monorepo rebuild](docs/adr/006-monorepo-strangler-rebuild.md) and [ADR 005: Lens](docs/adr/005-lens.md).
 
 ## Privacy and honesty
 
 - Video and photos are processed in your browser. Only the search keywords go to the server.
 - Optional cloud steps (Gemini, SerpApi) are off by default, and the app asks before sending a crop.
+- Price gaps appear only when both listings have the same title, and the app says the exact model still needs checking.
 - The comparison never invents listings or prices. When nothing is found, it says so and links to the stores.
 
 ## Credits
@@ -239,7 +247,7 @@ The verified archive contains 1,465 rows and 1,351 distinct ASINs. All 1,351 ret
 
 #### Optional: OpenAI frame search
 
-Optional frame search requires an OpenAI model that supports image input and structured responses and the environment variables `AMOCART_OPENAI_MODEL`, `OPENAI_API_KEY`, `OPENAI_INPUT_USD_PER_MILLION`, and `OPENAI_OUTPUT_USD_PER_MILLION`. Choose **Select for AI**, zoom and position the preview, then confirm **Send crop to OpenAI**. Only the preview JPEG is submitted. The local preview permits up to 12 AI requests per hour per process and logs latency, tokens, and estimated cost. The tests use simulated model responses.
+Optional frame search is a paid feature and stays off by default. It requires `AMOCART_FREE_ONLY=0`, an OpenAI model that supports image input and structured responses, and the environment variables `AMOCART_OPENAI_MODEL`, `OPENAI_API_KEY`, `OPENAI_INPUT_USD_PER_MILLION`, and `OPENAI_OUTPUT_USD_PER_MILLION`. Choose **Select for AI**, zoom and position the preview, then confirm **Send crop to OpenAI**. Only the preview JPEG is submitted. The local preview permits up to 12 AI requests per hour per process and logs latency, tokens, and estimated cost. The tests use simulated model responses.
 
 ---
 

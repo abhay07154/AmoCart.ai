@@ -5,6 +5,8 @@ import time
 
 from flask import g, request
 
+from product_catalog import comparable
+
 
 def valid_text(value):
     return isinstance(value, str) and len(value) <= 120 and value.isprintable()
@@ -93,6 +95,7 @@ def install_workspace(api, db, products, studio, ttl):
                     (g.owner, json.dumps(state), now),
                 )
         state["pair"] = [products[k] for k in state["compare"] if k in products]
+        state["comparable"] = comparable(state["pair"])
         state["generation"] = g.generation
         state["handle"] = getattr(g, "handle", None)
         return state

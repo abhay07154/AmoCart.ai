@@ -1,14 +1,12 @@
-"""Adapter over the existing, tested business logic (retrieval.py, discovery.py).
+"""Adapter over the existing, tested business logic (retrieval.py, product_catalog.py).
 
 Phase 1 reuses these modules unchanged so behaviour matches Flask exactly. They move into the
 package once Flask is retired.
 """
 from __future__ import annotations
 
-import json
 import sys
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 from .settings import REPO_ROOT, Settings
@@ -26,18 +24,13 @@ class Catalog:
 def load_catalog(settings: Settings) -> Catalog:
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
-    from discovery import Discovery
+    from product_catalog import build_discovery, listings, load_merchants, load_sources, read_json
     from retrieval import CatalogIndex
 
-    data = json.loads(Path(settings.catalog_path).read_text(encoding="utf-8"))
-    products = data["products"]
-    fields = ("id", "name", "category", "recorded_sale_price_paise")
-    public = {p["id"]: {k: p[k] for k in fields} for p in products}
+    if settings.offers == "database":
+        raise RuntimeError("FastAPI reads AMOCART_OFFERS from a JSON file, not from the database.")
+    data, public, _, source = load_sources(settings.catalog, settings.archive)
     synthetic = "Synthetic" in data["source"]["name"]
-    discovery_products: dict[str, Any] = dict(public)
-    if settings.archive:
-        archive = json.loads(Path(settings.archive).read_text(encoding="utf-8"))
-        for row in archive["products"]:
-            discovery_products.setdefault(row["id"], {**row, "archive": True})
-    return Catalog(data["source"], synthetic, public, CatalogIndex(products),
-                   Discovery(discovery_products, synthetic))
+    offers = listings(load_merchants(read_json(settings.offers))) if settings.offers else []
+    return Catalog(data["source"], synthetic, public, CatalogIndex(data["products"]),
+                   build_discovery(source, synthetic, offers))

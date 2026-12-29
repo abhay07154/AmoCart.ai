@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from catalog_app import DEFAULT_CATALOG_PATH
+from product_catalog import DEFAULT_CATALOG_PATH
 from retrieval import CatalogIndex
 
 

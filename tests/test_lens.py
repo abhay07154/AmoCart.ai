@@ -81,6 +81,35 @@ class LensTests(unittest.TestCase):
             self.client.get("/api/v1/library").json["saved"][0]["id"], "coast-0"
         )
 
+    def test_demo_products_when_no_retailer_data(self):
+        items = self.post("offers", q="leather boots").json["items"]
+        self.assertEqual(items[0]["id"], "DEMO-BTS-006")
+        self.assertEqual({i["store"] for i in items}, {"AmoCart demo"})
+        self.assertEqual({i["date"] for i in items}, {"Demo price"})
+        self.assertTrue(all(i["url"].startswith("/?q=") for i in items))
+        self.assertEqual(self.post("offers", q="mailbag").json["items"], [])
+
+    def test_sign_in_limit_follows_the_account_not_only_the_address(self):
+        body = {"action": "login", "handle": "victim", "password": "wrong-password-1"}
+        codes = [
+            self.client.post(
+                "/api/v1/account", json=body, headers=self.origin,
+                environ_base={"REMOTE_ADDR": f"10.0.0.{n}"},
+            ).status_code
+            for n in range(9)
+        ]
+        self.assertEqual(codes, [401] * 8 + [429])
+
+    def test_render_hostname_enables_hosted_mode(self):
+        with patch.dict(
+            os.environ,
+            AMOCART_PUBLIC_HOST="",
+            RENDER_EXTERNAL_HOSTNAME="demo.onrender.com",
+            AMOCART_DATABASE_URL="",
+        ):
+            with self.assertRaisesRegex(RuntimeError, "TLS PostgreSQL"):
+                create_app()
+
     def test_filters_and_quota(self):
         self.assertEqual(self.post("offers", q="!").status_code, 400)
         self.assertEqual(self.post("offers", q="shirt", live=1).status_code, 400)

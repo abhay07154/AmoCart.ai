@@ -372,10 +372,14 @@ export function AccountWorkspace() {
                       : "Amazon & Flipkart local dataset"}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 font-mono text-success">
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                  Active
-                </span>
+                {sources?.counts && Object.values(sources.counts).every((count) => count === 0) ? (
+                  <span className="font-mono text-fg-3">Not loaded · demo products only</span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 font-mono text-success">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                    Active
+                  </span>
+                )}
               </li>
 
               <li className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-2/60 px-3 py-2.5">

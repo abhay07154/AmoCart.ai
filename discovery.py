@@ -99,7 +99,7 @@ def dot(left, right):
 
 
 class Discovery:
-    def __init__(self, source, synthetic):
+    def __init__(self, source, synthetic, scene=()):
         self.items = {}
         for i, (name, rupees, kind, tags) in enumerate(EDIT):
             key = f"coast-{i}"
@@ -135,6 +135,11 @@ class Discovery:
                 if synthetic and not item.get("archive")
                 else "Historical INR",
             }
+        self.scene = []
+        for row in scene:
+            item = {**row, "art": None, "source": "Scene demo"}
+            self.items[row["id"]] = item
+            self.scene.append(item)
         docs = {
             k: tokens(f"{p['name']} {p['kind']} {p['tags']}")
             for k, p in self.items.items()
@@ -150,7 +155,7 @@ class Discovery:
         return {word: self.idf[word] / norm for word in words if word in self.idf}
 
     def rank(self, query, saved, ceiling, kind, order, offset):
-        cap = re.search(r"\b(under|below|up to)\s*₹?([\d,]+)", query.lower())
+        cap = re.search(r"\b(under|below|up to)\s*₹?(\d[\d,]*)", query.lower())
         if cap:
             amount = int(cap[2].replace(",", "")) * 100
             ceiling = min(ceiling, amount - int(cap[1] != "up to"))

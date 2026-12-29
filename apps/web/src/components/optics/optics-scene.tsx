@@ -62,7 +62,7 @@ export function OpticsScene({ onSearch, onReady }: {
   const [fallback, setFallback] = useState(false);
   const [reduced, setReduced] = useState(false);
   const S = useRef<LensState>({ frame: 0, rad: 245, zoom: 0.56, fx: 856, fy: 565, panX: 0, panY: 0, pullX: 0, pullY: 0, jelly: 0.2, exposure: 1, scan: -1, reveal: 0, theme: 0 });
-  const R = useRef({ a0: 0, a1: 0, a2: 0, a3: 0, focus: 0 });
+  const R = useRef({ a0: 0, a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, focus: 0 });
   const fallbackImg = useRef<HTMLImageElement>(null);
 
   const pulseJelly = useCallback((intensity = 0.85) => {
@@ -144,7 +144,9 @@ export function OpticsScene({ onSearch, onReady }: {
       RETICLES.forEach((r,i)=>{
         const el=reticleEls.current[i];if(!el)return;
         const bw=Math.max(40,r.w*iw*sc),bh=Math.max(36,r.h*ih*sc);
-        const x=offsetX+r.x*iw*sc,y=offsetY+r.y*ih*sc;
+        // Small screens enlarge boxes to a tappable size. Keep them inside the picture so none is disabled.
+        const inside=(at:number,start:number,length:number,box:number)=>Math.min(Math.max(at,start+box/2+1),start+length-box/2-1);
+        const x=inside(offsetX+r.x*iw*sc,offsetX,iw*sc,bw),y=inside(offsetY+r.y*ih*sc,offsetY,ih*sc,bh);
         const opacity=R.current[`a${i}` as "a0"];
         const enabled=opacity>.65 && st.frame>.96 &&
           x-bw/2 >= left && x+bw/2 <= left+view.width &&
@@ -207,11 +209,11 @@ export function OpticsScene({ onSearch, onReady }: {
       raf=requestAnimationFrame(loop);
       if(document.hidden)return;
       const state=S.current;
-      const { a0, a1, a2, a3, focus } = R.current;
+      const { a0, a1, a2, a3, a4, a5, focus } = R.current;
       // GSAP adds a private cache to animated objects. Compare only the visual properties.
       const signature = [state.frame, state.rad, state.zoom, state.fx, state.fy,
         state.panX, state.panY, state.pullX, state.pullY, state.jelly, state.scan, state.theme, state.reveal, state.exposure,
-        a0, a1, a2, a3, focus, !!fallbackImg.current].join("|");
+        a0, a1, a2, a3, a4, a5, focus, !!fallbackImg.current].join("|");
       const changed=signature!==lastLayout;
       if(!changed&&(state.frame===1||motion.matches||t-lastDraw<1000/30))return;
       if(changed){place();lastLayout=signature}
@@ -276,7 +278,7 @@ export function OpticsScene({ onSearch, onReady }: {
           exposure: 1,
         });
         const a=calm?1:0;
-        Object.assign(R.current,{a0:a,a1:a,a2:a,a3:a,focus:0});
+        Object.assign(R.current,{a0:a,a1:a,a2:a,a3:a,a4:a,a5:a,focus:0});
         if(calm)return;
         const hx = RETICLES[0].x * img.naturalWidth, hy = RETICLES[0].y * img.naturalHeight;
         const ch = chapters.current;
@@ -342,10 +344,9 @@ export function OpticsScene({ onSearch, onReady }: {
           .to(S.current, { reveal: 1, duration: 1.4 }, 1.6)
           .to(scrim.current, { opacity: .2, duration: .8 }, 8.1);
         enterChapter(tl, ch[0] ?? null, 2.2);
-        tl.to(R.current, { a0: 1, duration: 0.5 }, 2.5).to(R.current, { a1: 1, duration: 0.5 }, 2.75)
-          .to(R.current, { a2: 1, duration: 0.5 }, 3.0).to(R.current, { a3: 1, duration: 0.5 }, 3.25);
+        RETICLES.forEach((_, i) => tl.to(R.current, { [`a${i}`]: 1, duration: 0.5 }, 2.5 + i * 0.15));
         leaveChapter(tl, ch[0] ?? null, 4.3);
-        tl.to(R.current, { a1: 0, a2: 0, a3: 0, duration: 0.6 }, 4.3)
+        tl.to(R.current, { a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, duration: 0.6 }, 4.3)
           .to(S.current, { zoom: 2.5, fx: hx, fy: hy, duration: 1.9, ease: "power2.inOut" }, 4.2)
           .to(R.current, { focus: 1, duration: 0.4 }, 5.2)
           .set(S.current, { scan: 0 }, 5.0).to(S.current, { scan: 1, duration: 1.7 }, 5.0).set(S.current, { scan: -1 }, 6.7);
@@ -414,7 +415,7 @@ export function OpticsScene({ onSearch, onReady }: {
     <section ref={root} aria-label="How AmoCart finds products in a video" data-reduced={reduced ? "1" : "0"} className="optic-story relative -mt-[var(--app-header-height)] h-svh">
       <div ref={pin} className="optic-stage relative isolate h-svh w-full overflow-hidden bg-background [background-image:var(--atmos)]">
         <div className="optic-plate" ref={frameEdge} aria-hidden>
-          <span>01 — 04 &nbsp; / &nbsp; SAMPLE FRAME</span><span>AMO • VISUAL SEARCH</span>
+          <span>01 — 06 &nbsp; / &nbsp; SAMPLE FRAME</span><span>AMO • VISUAL SEARCH</span>
         </div>
         <div ref={stage} className="absolute inset-0 pointer-events-none">
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />

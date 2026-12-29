@@ -18,7 +18,8 @@ for (const theme of themes) {
       await open(page, theme);
       await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute("aria-label", /Look at anything\. Find it everywhere\./);
       await expect(page.locator("canvas")).toBeVisible();
-      await expect(page.getByText("Boxes are curated, not model output.")).toBeVisible();
+      // Curated looks must not carry an invented match score or price.
+      await expect(page.locator(".hero-orbit-layer")).not.toContainText(/\d+%|₹|detected/i);
       expect(errors, errors.join("\n")).toEqual([]);
     });
 
@@ -38,9 +39,9 @@ for (const theme of themes) {
     test("found section lists matches with honest price labels", async ({ page }) => {
       await open(page, theme);
       await toFound(page);
-      await expect(page.locator("#found li")).toHaveCount(4);
+      await expect(page.locator("#found li")).toHaveCount(8);
       const kinds = await page.locator("#found [data-kind]").evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));
-      expect(kinds.length).toBe(4);
+      expect(kinds.length).toBe(8);
       expect(kinds.every((k) => k === "demo" || k === "historical")).toBe(true);
     });
 
@@ -67,7 +68,7 @@ test("theme choice persists across reloads", async ({ page }) => {
 test("search filters the catalogue and shows an honest empty state", async ({ page }) => {
   await open(page, "dark");
   await toFound(page);
-  const box = page.getByPlaceholder(/lamp under 2000/i);
+  const box = page.getByRole("searchbox", { name: "Search the catalogue" });
   await box.fill("lamp");
   await expect(page.locator("#found li").filter({ hasText: /lamp/i }).first()).toBeVisible();
   const rows = page.locator("#found li");
@@ -83,7 +84,7 @@ test("a curated box searches the catalogue for that object", async ({ page }) =>
   await page.waitForTimeout(800);
   await page.evaluate((v) => window.scrollTo(0, v), Math.round(1.6 * vh));
   const boxes = page.getByRole("button", { name: /search the catalogue for/i });
-  await expect(boxes).toHaveCount(4);
+  await expect(boxes).toHaveCount(6);
   for (const box of await boxes.all()) {
     await expect(box).toBeEnabled();
     await expect(box).toHaveCSS("opacity", "1");
@@ -91,10 +92,11 @@ test("a curated box searches the catalogue for that object", async ({ page }) =>
       const r = e.getBoundingClientRect();
       return r.left >= 0 && r.top >= 56 && r.right <= innerWidth && r.bottom <= innerHeight;
     })).toBe(true);
-    await box.click({ trial: true });
+    // The watch lies on the coat, so each box is probed at its own corner, not its centre.
+    await box.click({ trial: true, position: { x: 10, y: 10 } });
   }
   await boxes.last().click();
-  await expect(page.getByRole("searchbox")).toHaveValue("mouse");
+  await expect(page.getByRole("searchbox")).toHaveValue("leather boots");
   await expect(page.locator("#found-h")).toContainText(/your matches/i, { timeout: 8000 });
   await expect(page.locator("#found li").first()).toBeVisible();
 });
@@ -107,7 +109,10 @@ test("saving a product persists through the legacy library", async ({ page }) =>
   const name = (await first.locator("h3").innerText()).trim();
   const heart = first.getByRole("button", { name: new RegExp(`(save|remove) ${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i") });
   const was = await heart.getAttribute("aria-pressed");
+  // A first visit may answer 409 once while the guest session settles; the app then retries. The write must succeed.
+  const write = page.waitForResponse((r) => r.url().endsWith("/api/v1/library") && r.request().method() === "PUT" && r.status() === 200);
   await heart.click();
+  await write;
   await expect(heart).toHaveAttribute("aria-pressed", was === "true" ? "false" : "true");
   await page.waitForTimeout(600);
   await page.reload();
@@ -121,9 +126,11 @@ test("saving a product persists through the legacy library", async ({ page }) =>
 test("navigation reaches rebuilt and legacy routes", async ({ page }) => {
   await open(page, "dark");
   const nav = page.getByRole("navigation", { name: page.viewportSize()!.width < 1024 ? "Primary" : "Main" });
+  await nav.hover(); // the desktop bar shows only the current page until it is hovered or focused
   await nav.getByRole("link", { name: "Compare" }).click();
   await expect(page).toHaveURL(/\/compare$/);
   await expect(nav.getByRole("link", { name: "Compare" })).toHaveAttribute("aria-current", "page");
+  await nav.hover();
   await nav.getByRole("link", { name: "Lens" }).click();
   await expect(page).toHaveURL(/\/lens$/);
   await expect(page).toHaveTitle(/Video Lens/);
@@ -139,14 +146,14 @@ test("command palette opens with Ctrl+K and navigates", async ({ page }) => {
   await expect(page).toHaveURL(/\/studio$/);
 });
 
-test("a query opens its matches directly and resets to the four sample products", async ({ page }) => {
+test("a query opens its matches directly and resets to the eight scene products", async ({ page }) => {
   await open(page, "light", "/?q=lamp");
   const search = page.getByRole("searchbox");
   await expect(search).toHaveValue("lamp");
   await expect(search).toBeInViewport();
   await page.getByRole("button", { name: "In scene", exact: true }).click();
   await expect(search).toHaveValue("");
-  await expect(page.locator(".match-sheet [data-kind=demo]")).toHaveCount(4);
+  await expect(page.locator(".match-sheet [data-kind=demo]")).toHaveCount(8);
 });
 
 test("reduced motion exposes all objects without pinning and supports keyboard search", async ({ page }) => {
@@ -162,7 +169,7 @@ test("reduced motion exposes all objects without pinning and supports keyboard s
   await page.keyboard.press("Enter");
   const input = page.getByRole("searchbox");
   await expect(input).toBeFocused();
-  await expect(input).toHaveValue("lamp");
+  await expect(input).toHaveValue("wool overcoat");
   await expect(input).toBeInViewport();
 });
 
@@ -189,7 +196,7 @@ test("WebGL fallback keeps the image aligned with every marker", async ({ page }
     });
   })).toBe(true);
   await page.locator(".optic-target").nth(2).click();
-  await expect(page.getByRole("searchbox")).toHaveValue("stand");
+  await expect(page.getByRole("searchbox")).toHaveValue("pocket watch");
 });
 
 test("resizing a pinned scene preserves buffer aspect ratio", async ({ page }) => {
@@ -206,12 +213,12 @@ test("resizing a pinned scene preserves buffer aspect ratio", async ({ page }) =
 });
 
 test("failed discovery queries can be retried", async ({ page }) => {
-  await page.route("**/api/v2/discover*", route => route.fulfill({ status: 503, body: "{}" }));
+  await page.route("**/api/v2/scene", route => route.fulfill({ status: 503, body: "{}" }));
   await open(page, "dark");
   await expect(page.getByText("Could not load products.", {exact: false})).toBeVisible();
-  await page.unroute("**/api/v2/discover*");
+  await page.unroute("**/api/v2/scene");
   await page.getByRole("button", { name: "Retry" }).click();
-  await expect(page.locator(".match-sheet [data-kind]")).toHaveCount(4);
+  await expect(page.locator(".match-sheet [data-kind]")).toHaveCount(8);
 });
 
 test("discovery services agree on the catalogue and reject a foreign write", async ({ request }) => {
@@ -229,4 +236,41 @@ test("discovery services agree on the catalogue and reject a foreign write", asy
   });
   expect(response.status()).toBe(403);
   expect((await response.json()).error).toBe("Invalid origin.");
+});
+
+test("every scene card can be saved", async ({ page, request }) => {
+  await open(page, "dark");
+  const generation = (await (await page.request.get("/api/v1/workspace")).json()).generation;
+  const scene = await (await request.get("/api/v2/scene")).json();
+  expect(scene).toHaveLength(8);
+  const ids = scene.map((item: { id: string }) => item.id);
+  const response = await page.request.put("/api/v1/library", {
+    headers: { Origin: new URL(page.url()).origin, "X-Workspace": generation },
+    data: { ids, list: "saved", active: true },
+  });
+  expect(response.status()).toBe(200);
+  await page.goto("/vault");
+  await expect(page.getByText(scene[0].name).first()).toBeVisible();
+});
+
+test("a Lens link searches for its own words, not the demo photo", async ({ page }) => {
+  await open(page, "dark", "/lens?q=headphones");
+  const keywords = page.getByRole("searchbox", { name: "Product keywords" });
+  await expect(page.getByText("WORKSPACE SEARCH")).toBeVisible();
+  await page.waitForTimeout(3000); // long enough for the local model to have overwritten it before the fix
+  await expect(keywords).toHaveValue("headphones");
+  await expect(page).toHaveURL(/\/lens\?q=headphones$/);
+});
+
+test("comparing different products shows no saving", async ({ page }) => {
+  await open(page, "dark");
+  const generation = (await (await page.request.get("/api/v1/workspace")).json()).generation;
+  const response = await page.request.patch("/api/v1/workspace", {
+    headers: { Origin: new URL(page.url()).origin, "X-Workspace": generation },
+    data: { compare: ["DEMO-CAP-001", "DEMO-BAG-004"] },
+  });
+  expect(response.status()).toBe(200);
+  await page.goto("/compare");
+  await expect(page.getByText("Different products, so their prices are not compared.")).toBeVisible();
+  await expect(page.getByText(/lowest recorded|% lower|price difference:/i)).toHaveCount(0);
 });

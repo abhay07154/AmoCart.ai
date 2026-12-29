@@ -2,11 +2,9 @@
 
 import base64
 import binascii
-import json
 import logging
 import os
 from io import BytesIO
-from pathlib import Path
 
 from flask import Flask, render_template, request
 from PIL import Image
@@ -15,6 +13,7 @@ from catalog_ai import AIRequestLimit, AIUnavailable, CatalogAI
 from library_api import install
 from mix import plan, valid_ids
 from origin import same_origin
+from product_catalog import load_sources
 from retrieval import CatalogIndex
 
 FRAME_INSTRUCTIONS = (
@@ -46,22 +45,19 @@ def clean_frame(value):
         return None
 
 
-DEFAULT_CATALOG_PATH = Path(__file__).resolve().parent / "data" / "demo_catalog.json"
-
-
 def create_app():
-    catalog_path = os.environ.get("AMOCART_CATALOG") or str(DEFAULT_CATALOG_PATH)
-    catalog = json.loads(Path(catalog_path).read_text(encoding="utf-8"))
+    catalog, public, archive, discovery_products = load_sources(
+        os.environ.get("AMOCART_CATALOG"), os.environ.get("AMOCART_ARCHIVE")
+    )
     products = catalog["products"]
 
     indexer = CatalogIndex(products)
-    fields = ("id", "name", "category", "recorded_sale_price_paise")
-    public = {item["id"]: {key: item[key] for key in fields} for item in products}
     app = Flask(__name__)
     app.config.update(
         TRUSTED_HOSTS=["localhost", "127.0.0.1", "::1"], MAX_CONTENT_LENGTH=195_000
     )
-    if host := os.getenv("AMOCART_PUBLIC_HOST"):
+    # Render sets its hostname itself, so hosted checks cannot be forgotten there.
+    if host := os.getenv("AMOCART_PUBLIC_HOST") or os.getenv("RENDER_EXTERNAL_HOSTNAME"):
         from psycopg.conninfo import conninfo_to_dict
 
         options = conninfo_to_dict(os.getenv("AMOCART_DATABASE_URL", ""))
@@ -71,7 +67,7 @@ def create_app():
             "verify-full",
         ) or not options.get("host"):
             raise RuntimeError("Hosted mode needs a TLS PostgreSQL URL")
-        app.config["TRUSTED_HOSTS"] = [host]
+        app.config.update(TRUSTED_HOSTS=[host], HOSTED=True)
 
         @app.before_request
         def require_https():
@@ -79,18 +75,10 @@ def create_app():
                 return {"error": "HTTPS required."}, 403
 
     app.logger.setLevel(logging.INFO)
-    ai = (
-        None
-        if host or os.getenv("AMOCART_FREE_ONLY") == "1"
-        else CatalogAI.from_environment("AMOCART_OPENAI_MODEL")
-    )
+    # Zero cost by default. Paid AI needs AMOCART_FREE_ONLY=0 on a local, non-hosted app.
+    paid = os.getenv("AMOCART_FREE_ONLY") == "0" and not host
+    ai = CatalogAI.from_environment("AMOCART_OPENAI_MODEL") if paid else None
 
-    archive = None
-    discovery_products = public.copy()
-    if archive_path := os.environ.get("AMOCART_ARCHIVE"):
-        archive = json.loads(Path(archive_path).read_text(encoding="utf-8"))
-        for row in archive["products"]:
-            discovery_products.setdefault(row["id"], {**row, "archive": True})
     discovery = install(
         app, discovery_products, "Synthetic" in catalog["source"]["name"]
     )
