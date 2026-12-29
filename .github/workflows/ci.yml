@@ -25,7 +25,9 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest -q
-      - run: pip-audit --skip-editable
+      # CVE-2026-137940: Pillow ImageMath crash. No fixed release yet, and this project never uses ImageMath.
+      # Remove the exception when upgrading to Pillow 13.1.0.
+      - run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
   web:
     runs-on: ubuntu-latest
